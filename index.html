@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Case Files — an SAT Reading &amp; Writing detective game</title>
+<style>
+  /* ============================================================
+     CASE FILES — all styling inline, no external assets.
+     Palette: aged dossier. oxblood notes/stamps, ink-blue dialogue,
+     brass clue highlights, warm paper, dark moody backdrop.
+     ============================================================ */
+  :root {
+    --paper:      #e8dfca;
+    --paper-2:    #ddd2b6;
+    --ink:        #2a2622;
+    --ink-soft:   #4a4238;
+    --oxblood:    #7d2331;
+    --oxblood-2:  #9c3040;
+    --inkblue:    #294066;
+    --brass:      #a9822b;
+    --brass-2:    #c69a3a;
+    --backdrop:   #14100c;
+    --backdrop-2: #221a12;
+    --good:       #2f6b3a;
+    --bad:        #8a2b25;
+    --line:       rgba(42,38,34,.28);
+    --serif:      "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono:       "Courier New", "Courier", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --fs-scale:   1;      /* text-size setting multiplier */
+    --tap:        44px;   /* min touch target */
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--serif);
+    color: var(--ink);
+    background:
+      radial-gradient(120% 80% at 50% -10%, var(--backdrop-2), var(--backdrop) 70%),
+      var(--backdrop);
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+    line-height: 1.5;
+  }
+
+  /* ---- the dossier folder ---- */
+  #app {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 18px 14px 60px;
+    min-height: 100vh;
+  }
+  .folder {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.06)),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.012) 0 2px, transparent 2px 4px),
+      radial-gradient(140% 120% at 10% 0%, var(--paper), var(--paper-2) 70%),
+      var(--paper);
+    border-radius: 6px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.08),
+                inset 0 1px 0 rgba(255,255,255,.25);
+    padding: clamp(16px, 4vw, 34px);
+    color: var(--ink);
+  }
+  /* paper grain via layered gradients only */
+  .folder::before {
+    content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none;
+    background:
+      radial-gradient(80% 60% at 85% 110%, rgba(125,35,49,.05), transparent 60%),
+      radial-gradient(60% 50% at 0% 0%, rgba(41,64,102,.05), transparent 60%);
+    mix-blend-mode: multiply;
+  }
+
+  /* ---- typography ---- */
+  h1, h2, h3 { font-weight: 700; line-height: 1.15; margin: 0 0 .5em; }
+  h1 { font-size: calc(1.9rem * var(--fs-scale)); letter-spacing: .5px; }
+  h2 { font-size: calc(1.4rem * var(--fs-scale)); }
+  h3 { font-size: calc(1.12rem * var(--fs-scale)); }
+  p  { font-size: calc(1rem * var(--fs-scale)); }
+  .mono { font-family: var(--mono); }
+  .stamp-font { font-family: var(--mono); text-transform: uppercase; letter-spacing: 2px; }
+  .muted { color: var(--ink-soft); }
+  .oxblood { color: var(--oxblood); }
+  .brass { color: var(--brass); }
+
+  .kicker {
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 3px;
+    font-size: calc(.72rem * var(--fs-scale)); color: var(--oxblood); font-weight: 700;
+  }
+
+  /* ---- buttons ---- */
+  button { font-family: inherit; cursor: pointer; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+    min-height: var(--tap); padding: 10px 18px;
+    background: linear-gradient(180deg, #34302a, #221f1a);
+    color: var(--paper); border: 1px solid #000; border-radius: 5px;
+    font-size: calc(1rem * var(--fs-scale)); font-weight: 600;
+    box-shadow: 0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+    transition: transform .08s ease, filter .12s ease;
+  }
+  .btn:hover { filter: brightness(1.15); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: linear-gradient(180deg, var(--oxblood-2), var(--oxblood)); border-color:#3d0f16; }
+  .btn.brass  { background: linear-gradient(180deg, var(--brass-2), var(--brass)); color:#2a2000; border-color:#5c4410; }
+  .btn.ghost  { background: transparent; color: var(--ink); border: 1px solid var(--line); box-shadow:none; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; border-radius: 3px; }
+
+  /* ---- main menu ---- */
+  .desk-head { text-align: center; margin-bottom: 18px; border-bottom: 2px solid var(--line); padding-bottom: 14px; }
+  .desk-head .badge {
+    display:inline-block; font-family: var(--mono); font-weight:700; letter-spacing:2px;
+    border: 2px solid var(--oxblood); color: var(--oxblood); border-radius: 4px;
+    padding: 2px 10px; transform: rotate(-3deg); font-size: calc(.7rem * var(--fs-scale)); margin-bottom: 8px;
+  }
+  .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 620px){ .menu-grid { grid-template-columns: 1fr 1fr; } }
+  .menu-card {
+    text-align: left; width: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(0,0,0,.03));
+    border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 1px 3px rgba(0,0,0,.15);
+    color: var(--ink); min-height: var(--tap);
+    transition: transform .1s ease, box-shadow .12s ease;
+  }
+  .menu-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.22); }
+  .menu-card:disabled { opacity: .5; }
+  .menu-card .mc-title { font-weight: 700; font-size: calc(1.15rem * var(--fs-scale)); display:flex; align-items:center; gap:8px; }
+  .menu-card .mc-sub { font-size: calc(.85rem * var(--fs-scale)); color: var(--ink-soft); margin-top: 3px; }
+  .menu-card .mc-time { font-family: var(--mono); font-size: calc(.7rem * var(--fs-scale)); color: var(--brass); margin-top: 6px; letter-spacing: 1px; }
+
+  /* ---- passage & question ---- */
+  .scene { }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .topbar .crumbs { font-family: var(--mono); font-size: calc(.72rem*var(--fs-scale)); letter-spacing:1px; color: var(--ink-soft); }
+  .watch { font-family: var(--mono); font-size: calc(.78rem*var(--fs-scale)); display:inline-flex; align-items:center; gap:6px; }
+  .watch .pip { width: 12px; height:12px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 2px rgba(0,0,0,.2) inset; }
+  .watch.late .pip { background: var(--oxblood); }
+
+  .narrative { margin: 10px 0 4px; }
+  .dialogue { color: var(--inkblue); font-style: italic; border-left: 3px solid rgba(41,64,102,.5); padding-left: 12px; margin: 10px 0; }
+  .dialogue .who { font-style: normal; font-weight: 700; font-family: var(--mono); font-size: calc(.78rem*var(--fs-scale)); letter-spacing:1px; text-transform: uppercase; color: var(--inkblue); display:block; }
+
+  .passage {
+    background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(0,0,0,.02));
+    border: 1px solid var(--line); border-left: 4px solid var(--brass);
+    border-radius: 4px; padding: 14px 16px; margin: 14px 0;
+    font-size: calc(1.02rem*var(--fs-scale));
+  }
+  .passage .src { font-family: var(--mono); font-size: calc(.68rem*var(--fs-scale)); text-transform: uppercase; letter-spacing:2px; color: var(--brass); margin-bottom: 6px; }
+
+  table.data { width:100%; border-collapse: collapse; margin-top: 8px; font-size: calc(.9rem*var(--fs-scale)); }
+  table.data caption { font-family: var(--mono); font-size: calc(.72rem*var(--fs-scale)); text-align:left; color: var(--ink-soft); margin-bottom: 6px; }
+  table.data th, table.data td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; }
+  table.data th { background: rgba(169,130,43,.16); font-family: var(--mono); font-size: calc(.8rem*var(--fs-scale)); }
+
+  .stem { font-weight: 600; margin: 10px 0 12px; font-size: calc(1.05rem*var(--fs-scale)); }
+
+  .choices { display: grid; gap: 10px; }
+  .choice {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 10px;
+    width: 100%; text-align: left; min-height: var(--tap);
+    background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(0,0,0,.02));
+    border: 1px solid var(--line); border-radius: 6px; padding: 11px 12px; color: var(--ink);
+    font-size: calc(1rem*var(--fs-scale)); position: relative;
+    transition: border-color .12s ease, background .12s ease, transform .06s ease;
+  }
+  .choice:hover { border-color: var(--brass); }
+  .choice .letter {
+    font-family: var(--mono); font-weight: 700; width: 26px; height: 26px; border-radius: 50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    border: 2px solid var(--ink-soft); color: var(--ink-soft); font-size: calc(.85rem*var(--fs-scale));
+  }
+  .choice .ctext { align-self: center; }
+  .choice .strike-toggle {
+    font-family: var(--mono); font-size: calc(.9rem*var(--fs-scale)); color: var(--ink-soft);
+    background: transparent; border: 1px solid var(--line); border-radius: 4px;
+    width: 30px; height: 30px; line-height: 1; align-self: center;
+  }
+  .choice .strike-toggle:hover { color: var(--oxblood); border-color: var(--oxblood); }
+  .choice.struck .ctext { text-decoration: line-through; opacity: .5; }
+  .choice.struck .letter { opacity: .5; }
+  .choice.selected-wrong { border-color: var(--bad); background: rgba(138,43,37,.12); }
+  .choice.selected-right { border-color: var(--good); background: rgba(47,107,58,.14); }
+  .choice.selected-right .letter { border-color: var(--good); color: var(--good); }
+  .choice.selected-wrong .letter { border-color: var(--bad); color: var(--bad); }
+  .choice .mark { position:absolute; right: 46px; top: 8px; font-weight: 700; font-size: calc(1rem*var(--fs-scale)); }
+
+  .feedback { margin-top: 14px; border-radius: 6px; padding: 12px 14px; border: 1px solid var(--line); }
+  .feedback.right { background: rgba(47,107,58,.12); border-color: rgba(47,107,58,.5); }
+  .feedback.wrong { background: rgba(138,43,37,.10); border-color: rgba(138,43,37,.45); }
+  .feedback .trap-name { font-family: var(--mono); text-transform: uppercase; letter-spacing: 2px; font-weight: 700; color: var(--oxblood); font-size: calc(.82rem*var(--fs-scale)); }
+  .feedback .why { margin-top: 6px; }
+
+  .toolbar { display:flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+
+  /* ---- LEAD CRACKED stamp ---- */
+  .stamp {
+    display:inline-block; font-family: var(--mono); font-weight: 700; text-transform: uppercase; letter-spacing: 3px;
+    color: var(--oxblood); border: 3px solid var(--oxblood); border-radius: 6px; padding: 4px 12px;
+    transform: rotate(-6deg); opacity: .92; font-size: calc(1rem*var(--fs-scale));
+    box-shadow: 0 0 0 2px rgba(125,35,49,.12);
+  }
+  .stamp.play { animation: stampIn 250ms cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes stampIn { 0%{ transform: scale(1.6) rotate(-6deg); opacity:0; } 100%{ transform: scale(1) rotate(-6deg); opacity:.92; } }
+
+  /* ---- evidence board ---- */
+  .clue-card {
+    background: linear-gradient(180deg, #f3ead0, #e4d8b6);
+    border: 1px solid var(--line); border-top: 3px solid var(--brass);
+    border-radius: 4px; padding: 10px 12px; box-shadow: 0 3px 10px rgba(0,0,0,.18);
+    position: relative;
+  }
+  .clue-card::before { /* pin */
+    content:""; position:absolute; top:-7px; left: 50%; transform: translateX(-50%);
+    width: 12px; height:12px; border-radius:50%; background: radial-gradient(circle at 35% 30%, #c9506a, var(--oxblood)); box-shadow: 0 2px 3px rgba(0,0,0,.4);
+  }
+  .clue-card .ct { font-family: var(--mono); font-size: calc(.72rem*var(--fs-scale)); text-transform: uppercase; letter-spacing:1px; color: var(--oxblood); font-weight: 700; }
+  .clue-card .cb { font-size: calc(.92rem*var(--fs-scale)); margin-top: 3px; }
+  .clue-card.drop { animation: dropSettle 380ms cubic-bezier(.2,1.2,.35,1) both; }
+  @keyframes dropSettle { 0%{ transform: translateY(-16px) rotate(-2deg); opacity:0; } 70%{ transform: translateY(2px) rotate(.5deg);} 100%{ transform: translateY(0) rotate(0); opacity:1; } }
+  .board-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 560px){ .board-grid { grid-template-columns: 1fr 1fr; } }
+
+  /* ---- suspects ---- */
+  .suspect { display:grid; grid-template-columns: auto 1fr; gap: 12px; align-items:center; padding: 10px; border:1px solid var(--line); border-radius:6px; background: rgba(255,255,255,.28); }
+  .suspect .mug { width: 46px; height:46px; border-radius: 4px; background: linear-gradient(135deg, #6a5c44, #40382a); color: var(--paper); display:flex; align-items:center; justify-content:center; font-family: var(--mono); font-weight:700; font-size: 1.1rem; }
+  .suspect.pick { cursor:pointer; }
+  .suspect.pick:hover { border-color: var(--oxblood); background: rgba(125,35,49,.08); }
+
+  /* ---- scene transition ---- */
+  .swap-out { animation: pageOut 350ms ease forwards; }
+  .swap-in  { animation: pageIn 350ms ease both; }
+  @keyframes pageOut { to { transform: translateX(-24px) rotate(-1.2deg); opacity: 0; } }
+  @keyframes pageIn  { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .shake { animation: shake 180ms linear; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+  /* rain on intro only */
+  .rain { position: absolute; inset:0; overflow:hidden; border-radius:6px; pointer-events:none; opacity:.2; }
+  .rain i { position:absolute; top:-20%; width:1px; height: 60px; background: linear-gradient(transparent, #cfe3f2); animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(160vh); } }
+
+  /* ---- modal (board / menu overlay) ---- */
+  .modal-back { position: fixed; inset: 0; background: rgba(10,7,4,.72); display:flex; align-items:flex-start; justify-content:center; padding: 18px; z-index: 50; overflow:auto; }
+  .modal { max-width: 820px; width: 100%; }
+
+  .switch { display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+  .switch input { width: 20px; height: 20px; }
+  .field { margin: 12px 0; }
+  .field label { font-weight: 600; display:block; margin-bottom: 4px; }
+  input[type="range"] { width: 180px; }
+  input[type="text"].confirm { font-family: var(--mono); padding: 8px; border:1px solid var(--line); border-radius:4px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg button { background: transparent; border:none; padding: 8px 14px; min-height: var(--tap); font-weight:600; }
+  .seg button.on { background: var(--oxblood); color: var(--paper); }
+
+  .notice { background: rgba(169,130,43,.18); border:1px solid var(--brass); border-radius: 6px; padding: 8px 12px; font-size: calc(.85rem*var(--fs-scale)); margin-bottom: 12px; }
+
+  .bars .bar-row { display:grid; grid-template-columns: 150px 1fr auto; gap: 8px; align-items:center; margin: 5px 0; font-size: calc(.85rem*var(--fs-scale)); }
+  .bars .bar-track { background: rgba(0,0,0,.1); border-radius: 4px; height: 12px; overflow:hidden; }
+  .bars .bar-fill { height: 100%; background: linear-gradient(90deg, var(--brass), var(--brass-2)); }
+
+  .divider { border: none; border-top: 1px dashed var(--line); margin: 16px 0; }
+  .small { font-size: calc(.8rem*var(--fs-scale)); }
+  .center { text-align: center; }
+  .hidden { display: none !important; }
+  .sr-only { position:absolute; width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0; }
+
+  .tag { display:inline-block; font-family: var(--mono); font-size: calc(.66rem*var(--fs-scale)); letter-spacing:1px; text-transform:uppercase; padding: 1px 7px; border-radius: 999px; border:1px solid var(--line); color: var(--ink-soft); }
+  .rank-badge { font-family: var(--mono); font-weight:700; letter-spacing:2px; color: var(--brass); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+  body.reduce-motion * { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+  <div id="app" aria-live="polite"></div>
+  <div id="overlay-root"></div>
+  <div aria-live="polite" class="sr-only" id="sr-log"></div>
+
+<script>
+"use strict";
+/* ============================================================================
+   CASE FILES  —  engine
+   Sections:  Storage · SFX · Deck (questions+shuffle+selftest) · State ·
+              Screens (menu, onboarding, settings, case, focus, board,
+              cold cases, record) · Router · boot
+   ============================================================================ */
+
+/* ------------------------------------------------------------------ helpers */
+const $ = (sel, root=document) => root.querySelector(sel);
+const el = (tag, attrs={}, kids=[]) => {
+  const n = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === "class") n.className = attrs[k];
+    else if (k === "html") n.innerHTML = attrs[k];
+    else if (k === "text") n.textContent = attrs[k];
+    else if (k.startsWith("on") && typeof attrs[k] === "function") n.addEventListener(k.slice(2), attrs[k]);
+    else if (k === "dataset") Object.assign(n.dataset, attrs[k]);
+    else if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+  }
+  (Array.isArray(kids) ? kids : [kids]).forEach(c => {
+    if (c == null) return;
+    n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  });
+  return n;
+};
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const pct = (num, den) => den ? Math.round((num/den)*100) : 0;
+function announce(msg){ const n = $("#sr-log"); if (n){ n.textContent = ""; setTimeout(()=>{ n.textContent = msg; }, 30); } }
+
+/* deterministic-ish PRNG only used where noted; gameplay shuffle uses Math.random */
+function fisherYates(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* --------------------------------------------------------------- Storage */
+const Store = (() => {
+  const NS = "casefiles.v1";
+  let mem = {};          // in-memory fallback
+  let ok = true;         // localStorage usable?
+  try {
+    const t = "__cf_probe__";
+    localStorage.setItem(t, "1"); localStorage.removeItem(t);
+  } catch (e){ ok = false; }
+
+  function key(k){ return NS + "." + k; }
+  function get(k, dflt){
+    try {
+      const raw = ok ? localStorage.getItem(key(k)) : mem[key(k)];
+      if (raw == null) return dflt;
+      return JSON.parse(raw);
+    } catch (e){ return dflt; }
+  }
+  function set(k, v){
+    const raw = JSON.stringify(v);
+    try {
+      if (ok) localStorage.setItem(key(k), raw); else mem[key(k)] = raw;
+    } catch (e){ mem[key(k)] = raw; /* degrade */ }
+  }
+  function del(k){ try { if (ok) localStorage.removeItem(key(k)); else delete mem[key(k)]; } catch(e){} }
+  function clearAll(){
+    try {
+      if (ok){
+        const rm = [];
+        for (let i=0;i<localStorage.length;i++){ const kk = localStorage.key(i); if (kk && kk.startsWith(NS)) rm.push(kk); }
+        rm.forEach(k => localStorage.removeItem(k));
+      }
+    } catch(e){}
+    mem = {};
+  }
+  return { get, set, del, clearAll, available: ok };
+})();
+
+/* --------------------------------------------------------------- Settings */
+const DEFAULT_SETTINGS = { volume: 0.30, muted: false, watch: false, reduceMotion: false, textSize: "M", onboarded: false };
+let SETTINGS = Object.assign({}, DEFAULT_SETTINGS, Store.get("settings", {}));
+function saveSettings(){ Store.set("settings", SETTINGS); applySettings(); }
+function applySettings(){
+  const scale = SETTINGS.textSize === "S" ? 0.9 : SETTINGS.textSize === "L" ? 1.18 : 1;
+  document.documentElement.style.setProperty("--fs-scale", scale);
+  document.body.classList.toggle("reduce-motion", !!SETTINGS.reduceMotion);
+}
+function motionOff(){
+  return SETTINGS.reduceMotion || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+/* --------------------------------------------------------------- SFX (Web Audio) */
+const SFX = (() => {
+  let ctx = null;
+  function ac(){
+    if (!ctx){
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch(e){ return null; }
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function gain(v){
+    const g = ac().createGain();
+    g.gain.value = SETTINGS.muted ? 0 : v * SETTINGS.volume;
+    g.connect(ac().destination);
+    return g;
+  }
+  function noiseBuffer(dur, kind){
+    const c = ac(); const n = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, n, c.sampleRate); const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i=0;i<n;i++){
+      const white = Math.random()*2-1;
+      if (kind === "brown"){ last = (last + 0.02*white)/1.02; d[i] = last*3.5; }
+      else d[i] = white;
+    }
+    return buf;
+  }
+  function tone(freq, dur, type, peak, when){
+    const c = ac(); if (!c) return;
+    const t0 = (when||c.currentTime);
+    const o = c.createOscillator(); o.type = type||"sine"; o.frequency.value = freq;
+    const g = gain(peak||0.5);
+    o.connect(g); o.start(t0); o.stop(t0 + dur);
+    g.gain.setValueAtTime(g.gain.value, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    return o;
+  }
+  // public sounds
+  function clack(){
+    const c = ac(); if (!c || SETTINGS.muted) return;
+    const src = c.createBufferSource(); src.buffer = noiseBuffer(0.03,"white");
+    const bp = c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value = 1600 + Math.random()*900; bp.Q.value = 0.8;
+    const g = gain(0.12); src.connect(bp); bp.connect(g); src.start(); src.stop(c.currentTime+0.03);
+  }
+  function thud(){
+    const c = ac(); if (!c || SETTINGS.muted) return;
+    tone(80, 0.22, "sine", 0.9);
+    const src = c.createBufferSource(); src.buffer = noiseBuffer(0.05,"white");
+    const lp = c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=900;
+    const g = gain(0.5); src.connect(lp); lp.connect(g); src.start(); src.stop(c.currentTime+0.05);
+  }
+  function cracked(){
+    const c = ac(); if (!c || SETTINGS.muted) return;
+    tone(392, 0.12, "triangle", 0.5);                 // G4
+    tone(523.25, 0.16, "triangle", 0.5, c.currentTime + 0.12); // C5
+  }
+  function wrong(){ if (!ac() || SETTINGS.muted) return; tone(140, 0.15, "sine", 0.4); }
+  function slide(){
+    const c = ac(); if (!c || SETTINGS.muted) return;
+    const src = c.createBufferSource(); src.buffer = noiseBuffer(0.2,"white");
+    const bp = c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1200; bp.Q.value=0.6;
+    const g = gain(0.18);
+    src.connect(bp); bp.connect(g); src.start();
+    bp.frequency.linearRampToValueAtTime(400, c.currentTime+0.2);
+    src.stop(c.currentTime+0.2);
+  }
+  // rain ambience (intro only)
+  let rainNodes = null;
+  function rainStart(){
+    const c = ac(); if (!c || rainNodes || SETTINGS.muted) return;
+    const src = c.createBufferSource(); src.buffer = noiseBuffer(2.0,"brown"); src.loop = true;
+    const lp = c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value = 700;
+    const g = gain(0.10);
+    src.connect(lp); lp.connect(g); src.start();
+    rainNodes = { src, g };
+  }
+  function rainStop(){ if (rainNodes){ try{ rainNodes.src.stop(); }catch(e){} rainNodes=null; } }
+  // heartbeat (accusation)
+  let heart = null;
+  function heartbeat(on){
+    const c = ac(); if (!c) return;
+    if (on && !heart && !SETTINGS.muted){
+      heart = setInterval(()=>{ tone(60, 0.18, "sine", 0.6); setTimeout(()=>tone(58,0.14,"sine",0.4), 180); }, 900);
+    } else if (!on && heart){ clearInterval(heart); heart = null; }
+  }
+  function unlock(){ ac(); } // call on first interaction
+  return { clack, thud, cracked, wrong, slide, rainStart, rainStop, heartbeat, unlock };
+})();
+
+/* ============================================================================
+   QUESTION BANK
+   Each question:
+     id, domain(craft|info|conventions|expression), skill(key), skillLabel,
+     difficulty(easy|medium|hard), passage, src(label), data?(table),
+     stem, choices:[{text, correct?, trap?, why}], clue:{title,text}
+   Trap keys: overstatement | half-truth | red-herring | wrong-question | reversal
+   ============================================================================ */
+const TRA6 = { }; // placeholder to keep numbering clear
+const TRAPS = {
+  "overstatement": "The Overstatement",
+  "half-truth":    "The Half-Truth",
+  "red-herring":   "The Red Herring",
+  "wrong-question":"The Wrong Question",
+  "reversal":      "The Reversal"
+};
+const SKILLS = {
+  "words-in-context":  { label: "Words in Context",           domain: "craft" },
+  "text-structure":    { label: "Text Structure & Purpose",   domain: "craft" },
+  "cross-text":        { label: "Cross-Text Connections",     domain: "craft" },
+  "central-ideas":     { label: "Central Ideas & Details",    domain: "info" },
+  "command-evidence":  { label: "Command of Evidence",        domain: "info" },
+  "inferences":        { label: "Inferences",                 domain: "info" },
+  "boundaries":        { label: "Boundaries",                 domain: "conventions" },
+  "form-structure":    { label: "Form, Structure & Sense",    domain: "conventions" },
+  "transitions":       { label: "Transitions",                domain: "expression" },
+  "rhetorical":        { label: "Rhetorical Synthesis",       domain: "expression" }
+};
+const DOMAIN_LABEL = { craft: "Craft & Structure", info: "Information & Ideas", conventions: "Standard English Conventions", expression: "Expression of Ideas" };
+
+/* Case 1 — "The Final Curtain": murder backstage at the Alcazar Theater.
+   Victim: Julian Mercer, imperious leading man, found dead in his dressing room
+   after opening night. Detective: Inspector Halloran. Desk: Sergeant Pike. */
+
+const CASE1_QUESTIONS = [
+  /* ---- ACT I (leads 1–9): easy→medium, meet the suspects ---- */
+  {
+    id:"c1-1", skill:"words-in-context", difficulty:"easy",
+    passage:"The Alcazar had not seen a full house in years, but on the night Julian Mercer died it was packed to the brass rails. Mercer commanded the stage with the ease of a man who had never once doubted he belonged there. Even the ushers, hardened by a hundred openings, found their eyes drawn to him — his presence filled the hall as surely as the music did.",
+    src:"Case Log — Opening Night",
+    stem:"As used in the text, “commanded” most nearly means:",
+    choices:[
+      { text:"dominated", correct:true, why:"The passage says his presence “filled the hall” and drew every eye — he controlled the stage completely, so “dominated” fits." },
+      { text:"ordered", trap:"half-truth", why:"“Command” can mean to give orders, but no one is being ordered here; the sense is about controlling attention, not issuing instructions." },
+      { text:"requested", trap:"reversal", why:"To request is to ask with deference — the opposite of the effortless control the passage describes." },
+      { text:"deserved", trap:"red-herring", why:"Whether he deserved the stage is not the meaning of “commanded”; that idea belongs to “belonged there,” a different phrase." }
+    ],
+    clue:{ title:"The Victim", text:"Julian Mercer — leading man, universally watched, died in his dressing room after curtain." }
+  },
+  {
+    id:"c1-2", skill:"boundaries", difficulty:"easy",
+    passage:"Inspector Halloran studied the dressing-room door. It had been locked from the inside; the key still hung on its little brass hook. There was only one way the killer could have left, and Halloran already suspected he was looking at it.",
+    src:"Convention — Sentence Boundaries",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe window above the sink was open barely a hand’s width, ____ it was enough.",
+    choices:[
+      { text:"open; but", trap:"form-structure", why:"A semicolon must join two independent clauses and cannot sit directly before the coordinating conjunction “but.”" },
+      { text:"open, but", correct:true, why:"Two independent clauses joined by the coordinating conjunction “but” take a comma before the conjunction — the standard rule." },
+      { text:"open but", trap:"half-truth", why:"Omitting the comma before “but” when it joins two independent clauses is a punctuation error, even though the sentence is readable." },
+      { text:"open: but", trap:"red-herring", why:"A colon introduces an explanation or list; it cannot join two clauses before a coordinating conjunction." }
+    ],
+    clue:{ title:"The Locked Room", text:"Door locked from inside, key on its hook. The only exit: a window open a hand’s width above the sink." }
+  },
+  {
+    id:"c1-3", skill:"text-structure", difficulty:"easy",
+    passage:"Vera Lindqvist had understudied the lead for three seasons, learning every line Mercer spoke while never once being allowed to speak them. She kept a private notebook of his blocking, his breaths, the exact tilt of his head on the final bow — not out of admiration, she would later insist, but readiness. “Someone,” she said, “had to be prepared for the night he didn’t show.”",
+    src:"Interview — The Understudy",
+    stem:"Which choice best describes the main rhetorical purpose of the last sentence?",
+    choices:[
+      { text:"It reveals a motive while letting Vera frame it as mere professionalism.", correct:true, why:"Her quote recasts years of watching Mercer as “readiness,” which both supplies a motive (his absence gives her the role) and spins it innocently — exactly what the sentence does." },
+      { text:"It proves that Vera admired Mercer despite her denial.", trap:"reversal", why:"The passage explicitly says her notebook was kept “not out of admiration” — the choice asserts the opposite." },
+      { text:"It explains the technical duties of a theatrical understudy.", trap:"red-herring", why:"The line’s function is characterization and motive, not a general explanation of the job; that is out of scope for this specific sentence’s purpose." },
+      { text:"It summarizes the events of the opening-night performance.", trap:"wrong-question", why:"The sentence is Vera’s justification, not a summary of the show; it answers ‘why she watched,’ not ‘what happened onstage.’" }
+    ],
+    clue:{ title:"Suspect: Vera Lindqvist", text:"Understudy of 3 seasons. Kept a detailed notebook on Mercer. Motive: with him gone, the role is finally hers." }
+  },
+  {
+    id:"c1-4", skill:"form-structure", difficulty:"easy",
+    passage:"Desmond Clay, the director, met Halloran in the wings with the brisk impatience of a man whose schedule had been ruined by a corpse.",
+    src:"Convention — Subject-Verb Agreement",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe row of framed reviews that lined the corridor ____ the only decoration Clay permitted.",
+    choices:[
+      { text:"were", trap:"half-truth", why:"The verb must agree with the singular subject “row,” not with the nearer plural noun “reviews” — a classic agreement trap." },
+      { text:"was", correct:true, why:"The subject is “The row” (singular); the intervening phrase “that lined the corridor” doesn’t change the number. “Was” agrees." },
+      { text:"have been", trap:"half-truth", why:"“Have been” is plural and also shifts the tense; the singular subject requires the singular “was.”" },
+      { text:"are", trap:"reversal", why:"“Are” is plural and present tense, disagreeing with the singular past-tense context of the sentence." }
+    ],
+    clue:{ title:"Suspect: Desmond Clay", text:"Director. Cold, exacting, resented anything that disrupted his production — including, perhaps, its star." }
+  },
+  {
+    id:"c1-5", skill:"words-in-context", difficulty:"easy",
+    passage:"Marguerite Fenn designed the costumes, and once, long ago, she had designed a life with Mercer too. That was before he left her name off the playbill for the season they both remembered as their finest. She spoke of him now in a voice sanded smooth of feeling, which Halloran distrusted more than open grief.",
+    src:"Interview — The Costume Designer",
+    stem:"As used in the text, “sanded smooth of feeling” most nearly suggests that Marguerite’s voice was:",
+    choices:[
+      { text:"deliberately stripped of emotion", correct:true, why:"“Sanded smooth” implies effort to remove roughness; paired with “of feeling,” it means she has worked her emotion out of her voice — which is why Halloran distrusts it." },
+      { text:"naturally gentle and soothing", trap:"half-truth", why:"“Smooth” can suggest soothing, but the phrase specifies smoothness ‘of feeling,’ i.e., feeling removed — not a soothing tone." },
+      { text:"trembling with open sorrow", trap:"reversal", why:"The text contrasts her flat voice with “open grief,” so trembling sorrow is the opposite of what’s described." },
+      { text:"rough and unpolished", trap:"reversal", why:"“Sanded smooth” is precisely not rough; this inverts the image." }
+    ],
+    clue:{ title:"Suspect: Marguerite Fenn", text:"Costume designer, Mercer’s former partner. He erased her credit from their finest season. Her calm reads as concealment." }
+  },
+  {
+    id:"c1-6", skill:"central-ideas", difficulty:"easy",
+    passage:"Oscar Bell had worked the ropes and pulleys of the Alcazar for thirty years. He knew which floorboards sang, which pulley stuck, which shadows a man could stand in unseen while the whole house looked elsewhere. To the cast he was nearly invisible — a circumstance he had long resented and, the ledger in his locker suggested, had lately begun to exploit.",
+    src:"Case Log — The Stagehand",
+    stem:"Which choice best states the main idea of the text?",
+    choices:[
+      { text:"Oscar’s deep, unnoticed familiarity with the theater has become something he uses to his own advantage.", correct:true, why:"The passage builds from his intimate knowledge and invisibility to the ledger that shows he ‘had begun to exploit’ it — that turn is the main idea." },
+      { text:"Oscar is a loyal employee who takes pride in three decades of honest work.", trap:"reversal", why:"The ledger and the word ‘exploit’ point away from simple loyalty; this misses the passage’s turn." },
+      { text:"The Alcazar’s aging machinery is dangerous and poorly maintained.", trap:"red-herring", why:"Sticking pulleys and singing floorboards are set dressing for Oscar’s knowledge, not the point; the text isn’t about maintenance." },
+      { text:"The cast treated backstage workers unfairly, which explains the crime.", trap:"overstatement", why:"His resentment is mentioned, but the text never claims it ‘explains the crime’ — that leaps beyond what’s supported." }
+    ],
+    clue:{ title:"Suspect: Oscar Bell", text:"Stagehand, 30 years. Knows every hidden sightline. A ledger in his locker hints he’d started trading on what he saw." }
+  },
+  {
+    id:"c1-7", skill:"transitions", difficulty:"medium",
+    passage:"Lucian Rho had been Mercer’s rival for two decades, losing role after role to him by margins the critics called cruel. On opening night, Rho was seen in the greenroom a full hour before the body was found, pouring drinks and laughing too loudly. ____ his very visibility struck Halloran as a thing arranged rather than accidental.",
+    src:"Case Log — The Rival",
+    stem:"Which choice completes the text with the most logical transition?",
+    choices:[
+      { text:"Yet", correct:true, why:"Rho’s loud, public presence would normally suggest innocence; the sentence pivots to Halloran finding it staged. “Yet” signals that contrast." },
+      { text:"Therefore", trap:"reversal", why:"“Therefore” marks a conclusion that follows naturally; but the visibility and the suspicion run against each other, not with each other." },
+      { text:"For instance", trap:"wrong-question", why:"“For instance” introduces an example of a prior claim; the sentence introduces a contrasting judgment, not an illustration." },
+      { text:"Likewise", trap:"red-herring", why:"“Likewise” signals similarity between two comparable things, but no parallel case is being drawn here." }
+    ],
+    clue:{ title:"Suspect: Lucian Rho", text:"Career rival for 20 years. Conspicuously visible in the greenroom before the body was found — an alibi that felt rehearsed." }
+  },
+  {
+    id:"c1-8", skill:"words-in-context", difficulty:"medium",
+    passage:"By midnight the precinct had a theory for every suspect and proof for none. Halloran disliked theories the way a carpenter dislikes a board that is almost straight: they invited you to build on them, and then the whole structure went crooked. He set the statements aside and returned, as he always did, to the one thing that could not lie — the room itself.",
+    src:"Case Log — Method",
+    stem:"As used in the text, “invited” most nearly means:",
+    choices:[
+      { text:"tempted", correct:true, why:"The theories ‘invited you to build on them’ — they lure or tempt the investigator into a mistake, as the crooked-board image makes clear." },
+      { text:"welcomed", trap:"half-truth", why:"“Invite” can mean welcome, but here it’s about drawing someone toward a false move, not receiving them warmly." },
+      { text:"requested formally", trap:"red-herring", why:"There is no formal request; the sense is figurative enticement, not an invitation in the literal social sense." },
+      { text:"required", trap:"overstatement", why:"The theories entice but do not compel; “required” overstates the force involved." }
+    ],
+    clue:{ title:"Halloran’s Method", text:"Distrusts tidy theories. Trusts physical evidence — ‘the one thing that could not lie.’ Focus returns to the locked room." }
+  },
+  {
+    id:"c1-9", skill:"boundaries", difficulty:"medium",
+    passage:"On the victim’s writing desk lay a single sheet of hotel stationery, the ink still faintly wet at the edges of the final stroke.",
+    src:"Convention — Punctuating a List",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe note named three people Mercer feared: his director, ____ and a name smudged past reading.",
+    choices:[
+      { text:"his former partner,", correct:true, why:"In a simple series of three items, each item is separated by a comma: ‘his director, his former partner, and a name…’ The comma after the second item is correct." },
+      { text:"his former partner", trap:"half-truth", why:"Dropping the comma before ‘and’ leaves the series items run together; a comma is needed to separate the second item from the third in this list." },
+      { text:"his former partner;", trap:"red-herring", why:"Semicolons separate list items only when the items themselves contain commas; these short items don’t, so a semicolon is wrong." },
+      { text:"his former partner:", trap:"wrong-question", why:"A colon has already introduced the list; a second colon mid-series is not a valid separator." }
+    ],
+    clue:{ title:"The Note", text:"Hotel stationery, ink still wet. Mercer had listed three people he feared: his director, his former partner, and a third name — smudged." }
+  }
+];
+
+/* Focus-mode standalone pool (expanded in a later pass). A few to start. */
+const FOCUS_POOL = [
+  {
+    id:"f-wic-1", skill:"words-in-context", difficulty:"medium",
+    passage:"The forger’s greatest gift was patience. Where others rushed to sell, she would let a finished canvas age in a cellar for a year, coaxing the varnish to craze into the fine web that collectors read as proof of centuries.",
+    src:"Focus — Words in Context",
+    stem:"As used in the text, “coaxing” most nearly means:",
+    choices:[
+      { text:"gradually inducing", correct:true, why:"She patiently causes the varnish to crack over time — ‘coax’ here means to gently bring about a slow result." },
+      { text:"forcing abruptly", trap:"reversal", why:"The whole point is patience and slowness; ‘abruptly’ contradicts the deliberate aging described." },
+      { text:"persuading a person", trap:"half-truth", why:"‘Coax’ often applies to people, but the object here is varnish, so the sense is causing a gradual physical change." },
+      { text:"cleaning carefully", trap:"red-herring", why:"She is aging and cracking the varnish, not cleaning it; ‘cleaning’ is out of scope." }
+    ],
+    clue:{ title:"Note", text:"Patience is the forger’s tell — aged varnish, deliberately crazed." }
+  },
+  {
+    id:"f-bnd-1", skill:"boundaries", difficulty:"medium",
+    passage:"The blackmail note had arrived in a plain envelope with no return address.",
+    src:"Focus — Boundaries",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe paper was expensive, ____ the handwriting was disguised, every letter printed with mechanical care.",
+    choices:[
+      { text:"and", correct:true, why:"Two independent clauses joined by ‘and’ with a comma before it is correct; the comma is already present in the sentence." },
+      { text:"and, therefore,", trap:"half-truth", why:"‘Therefore’ asserts a cause-effect that the sentence doesn’t support — expensive paper doesn’t cause disguised handwriting." },
+      { text:"so", trap:"reversal", why:"‘So’ implies the expensive paper results in disguised handwriting, a causal link the text doesn’t make." },
+      { text:"but", trap:"wrong-question", why:"‘But’ signals contrast, yet the two details are simply both true; there’s no opposition between them." }
+    ],
+    clue:{ title:"Note", text:"Blackmail letter: costly paper, handwriting hidden behind block printing." }
+  }
+];
+
+/* -------------------------------------------------- case + skill registries */
+const BANK = {}; // id -> question
+[CASE1_QUESTIONS, FOCUS_POOL].forEach(list => list.forEach(q => {
+  q.skillLabel = SKILLS[q.skill].label;
+  q.domain = SKILLS[q.skill].domain;
+  BANK[q.id] = q;
+}));
+
+const CASE1 = {
+  id:"case1",
+  title:"The Final Curtain",
+  crime:"Murder — backstage at the Alcazar Theater",
+  time:"~45–60 min",
+  blurb:"Julian Mercer, the Alcazar’s untouchable leading man, is found dead in a dressing room locked from the inside. Five suspects, one impossible exit, and a note with three names — one of them smudged past reading.",
+  suspects:[
+    { id:"vera",  name:"Vera Lindqvist",  role:"Understudy",       tag:"VL" },
+    { id:"clay",  name:"Desmond Clay",    role:"Director",         tag:"DC" },
+    { id:"marg",  name:"Marguerite Fenn", role:"Costume Designer", tag:"MF" },
+    { id:"oscar", name:"Oscar Bell",      role:"Stagehand",        tag:"OB" },
+    { id:"rho",   name:"Lucian Rho",      role:"Rival Actor",      tag:"LR" }
+  ],
+  leads: CASE1_QUESTIONS.map(q => q.id),   // grows to 27
+  culprit:"oscar",  // provisional; full evidence chain lands with Act III
+  actOf(i){ return i < 9 ? 1 : i < 19 ? 2 : 3; }
+};
+const CASES = { case1: CASE1 };
+
+/* ============================================================================
+   GLOBAL GAME STATE (persisted)
+   ============================================================================ */
+function freshCareer(){
+  return {
+    skill: {},              // skillKey -> {first, correct, total}
+    leadsCracked: 0,
+    firstTryHits: 0, firstTryTotal: 0,
+    sessions: [],           // last-10 first-try %
+    streak: { current:0, best:0, lastDay:null },
+    coldClosed: 0
+  };
+}
+let CAREER = Store.get("career", null) || freshCareer();
+let COLD = Store.get("cold", null) || {};        // id -> {qid, pickTrap, pickText, when}
+let CASE_META = Store.get("caseMeta", null) || {}; // caseId -> {solved, bestRank, attempts}
+
+function persistAll(){
+  Store.set("career", CAREER);
+  Store.set("cold", COLD);
+  Store.set("caseMeta", CASE_META);
+}
+
+/* career helpers */
+function recordAnswer(q, firstTry, correct){
+  const s = CAREER.skill[q.skill] || (CAREER.skill[q.skill] = { first:0, correct:0, total:0 });
+  s.total++;
+  if (correct) s.correct++;
+  if (firstTry && correct) s.first++;
+}
+function bumpStreakForToday(){
+  const day = new Date().toISOString().slice(0,10);
+  const st = CAREER.streak;
+  if (st.lastDay === day) return;
+  const yest = new Date(Date.now()-864e5).toISOString().slice(0,10);
+  st.current = (st.lastDay === yest) ? st.current + 1 : 1;
+  st.best = Math.max(st.best, st.current);
+  st.lastDay = day;
+}
+function weakestSkill(){
+  let worst = null, worstRate = 2;
+  for (const k in SKILLS){
+    const s = CAREER.skill[k];
+    if (!s || s.total < 2) continue;
+    const rate = s.first / s.total;
+    if (rate < worstRate){ worstRate = rate; worst = k; }
+  }
+  return worst;
+}
+function rankFor(hits, total){
+  const need = total >= 20 ? 22/27 : 7/10;   // scale threshold
+  const r = hits/total;
+  if (r >= (total>=20?22/27:0.7)) return "Master Detective";
+  if (r >= 0.6) return "Senior Investigator";
+  if (r >= 0.45) return "Detective Second Grade";
+  return "Rookie";
+}
+
+/* ============================================================================
+   ACTIVE RUN  (a case or focus session in progress)
+   ============================================================================ */
+let RUN = null;  // {mode, caseId|skill, order:[qid], idx, results:{qid:{firstTry,solved,usedHint}}, clues:[], startedAt, perLeadMs:{}, examEndsAt?}
+
+function newCaseRun(caseId){
+  const c = CASES[caseId];
+  RUN = {
+    mode:"case", caseId, skill:null,
+    order: c.leads.slice(),
+    idx: 0, results:{}, clues:[], accuseAttempts:0,
+    watch: SETTINGS.watch, examPace:false, startedAt: Date.now(), perLeadMs:{}, leadStart: Date.now()
+  };
+  saveRun();
+}
+function saveRun(){ Store.set("run", RUN); }
+function loadRun(){ RUN = Store.get("run", null); return RUN; }
+function clearRun(){ RUN = null; Store.del("run"); }
+
+/* ============================================================================
+   ROUTER / SCREENS
+   ============================================================================ */
+const APP = $("#app");
+const OVER = $("#overlay-root");
+
+function setScreen(node, opts={}){
+  const doMotion = !motionOff() && !opts.instant;
+  if (doMotion && APP.firstChild){
+    const old = APP.firstChild;
+    old.classList.add("swap-out");
+    SFX.slide();
+    setTimeout(()=>{
+      APP.innerHTML = "";
+      node.classList.add("swap-in");
+      APP.appendChild(node);
+    }, 220);
+  } else {
+    APP.innerHTML = "";
+    APP.appendChild(node);
+  }
+}
+
+/* --------- typewriter ---------- */
+function typewriter(node, text, done){
+  if (motionOff()){ node.textContent = text; if (done) done(); return { skip(){} }; }
+  let i = 0; node.textContent = "";
+  let cancelled = false;
+  const speed = 34;
+  function step(){
+    if (cancelled) return;
+    if (i < text.length){
+      node.textContent += text[i++];
+      if (text[i-1] !== " ") SFX.clack();
+      timer = setTimeout(step, speed);
+    } else if (done) done();
+  }
+  let timer = setTimeout(step, speed);
+  function skip(){ cancelled = true; clearTimeout(timer); node.textContent = text; if (done) done(); }
+  node.addEventListener("click", skip, { once:true });
+  return { skip };
+}
+
+/* ---------------------------------------------------------------- MAIN MENU */
+function screenMenu(){
+  const run = Store.get("run", null);
+  const wrap = el("div", { class:"folder" });
+
+  wrap.appendChild(el("div", { class:"desk-head" }, [
+    el("div", { class:"badge", text:"PRECINCT 12" }),
+    el("h1", { text:"CASE FILES" }),
+    el("p", { class:"muted", html:"An investigation into <strong>Reading &amp; Writing</strong>. Every locked lead is a question; crack it to move the story." })
+  ]));
+
+  if (!Store.available){
+    wrap.appendChild(el("div", { class:"notice", text:"Heads up: this browser won’t let the game save (private mode?). You can play a full session, but progress won’t persist after you close the tab." }));
+  }
+
+  const grid = el("div", { class:"menu-grid" });
+
+  // Continue
+  if (run){
+    const c = CASES[run.caseId];
+    const cracked = Object.values(run.results||{}).filter(r=>r.solved).length;
+    grid.appendChild(menuCard("▶ Continue", (c?c.title:"Case")+" — Act "+(c?c.actOf(run.idx):1)+" · "+cracked+" leads cracked", null, ()=>resumeCase()));
+  }
+
+  // Full Cases
+  const m1 = CASE_META.case1 || {};
+  grid.appendChild(menuCard("📁 Full Cases", "Case 1: The Final Curtain — "+(m1.solved?("Solved · best "+(m1.bestRank||"—")) : "Unsolved")+"\nCase 2: coming in this build", CASE1.time, ()=>screenRouter("cases")));
+
+  // Focus
+  const wk = weakestSkill();
+  grid.appendChild(menuCard("🎯 Focus Mode", "Drill one skill in a 10-lead mini-case."+(wk?("\nSuggested: "+SKILLS[wk].label):""), "~15 min", ()=>screenRouter("focus")));
+
+  // Cold Cases
+  const openCold = Object.keys(COLD).length;
+  grid.appendChild(menuCard("❄ Cold Cases", openCold? (openCold+" missed lead"+(openCold>1?"s":"")+" to reopen") : "No open misses — nice work.", null, ()=>screenRouter("cold")));
+
+  // Record
+  grid.appendChild(menuCard("📓 Detective’s Record", "Lifetime stats, streaks, and your next focus.", null, ()=>screenRouter("record")));
+
+  // Settings
+  grid.appendChild(menuCard("⚙ Settings", "Sound, pacing, motion, text size, reset.", null, ()=>screenRouter("settings")));
+
+  wrap.appendChild(grid);
+  wrap.appendChild(el("p", { class:"small muted center", html:"Tip: press <span class='mono'>A–D</span> to answer, <span class='mono'>1–4</span> to cross out a choice, <span class='mono'>Esc</span> for the board." }));
+  return wrap;
+}
+function menuCard(title, sub, time, onClick){
+  return el("button", { class:"menu-card", onclick:onClick }, [
+    el("div", { class:"mc-title", text:title }),
+    el("div", { class:"mc-sub", text:sub }),
+    time ? el("div", { class:"mc-time", text:"⏱ "+time }) : null
+  ]);
+}
+
+/* simple hash router for sub-screens */
+function screenRouter(name){
+  const map = {
+    menu: screenMenu, cases: screenCases, focus: screenFocus,
+    cold: screenCold, record: screenRecord, settings: screenSettings
+  };
+  const node = (map[name] || screenMenu)();
+  setScreen(node);
+}
+
+/* placeholder sub-screens filled progressively; minimal now */
+function backBar(title){
+  return el("div", { class:"topbar" }, [
+    el("div", { class:"crumbs", text:title }),
+    el("button", { class:"btn ghost", text:"← Desk", onclick:()=>screenRouter("menu") })
+  ]);
+}
+
+function screenCases(){
+  const w = el("div", { class:"folder" }, [ backBar("PRECINCT 12 / FULL CASES") ]);
+  w.appendChild(el("h2", { text:"Full Cases" }));
+  const m1 = CASE_META.case1 || {};
+  const card = el("div", { class:"menu-card" }, [
+    el("div", { class:"mc-title", text:"Case 1 — "+CASE1.title }),
+    el("div", { class:"mc-sub", text:CASE1.crime }),
+    el("p", { text:CASE1.blurb }),
+    el("div", { class:"mc-sub", html: m1.solved ? ("<strong>Solved</strong> — replaying for the record · best rank: "+(m1.bestRank||"—")) : "<strong>Unsolved</strong>" }),
+    el("div", { class:"btn-row", style:"margin-top:10px" }, [
+      el("button", { class:"btn primary", text: (Store.get("run",null)&&Store.get("run",null).caseId==="case1")?"Resume":"Open Case", onclick:()=>{
+        const r = Store.get("run",null);
+        if (r && r.caseId==="case1") resumeCase(); else startCase("case1");
+      }}),
+      el("button", { class:"switch btn ghost", html:"<input type='checkbox' id='examtoggle'> Exam Pace (32-min clock)", onclick:(e)=>{ e.stopPropagation(); } })
+    ])
+  ]);
+  w.appendChild(card);
+  w.appendChild(el("p", { class:"muted", text:"Case 2 (an art-forgery ring) is being authored in this build and will appear here next." }));
+  return w;
+}
+
+function screenFocus(){
+  const w = el("div", { class:"folder" }, [ backBar("PRECINCT 12 / FOCUS MODE") ]);
+  w.appendChild(el("h2", { text:"Focus Mode" }));
+  w.appendChild(el("p", { class:"muted", text:"Pick one skill and work a 10-lead mini-case built entirely from it. ~15 min." }));
+  const wk = weakestSkill();
+  if (wk) w.appendChild(el("div", { class:"notice", html:"Your next focus, based on your record: <strong>"+SKILLS[wk].label+"</strong>." }));
+  const grid = el("div", { class:"menu-grid" });
+  Object.keys(SKILLS).forEach(k=>{
+    grid.appendChild(el("button", { class:"menu-card", onclick:()=>startFocus(k) }, [
+      el("div", { class:"mc-title", text:SKILLS[k].label, style:"font-size:1rem" }),
+      el("div", { class:"mc-sub", text:DOMAIN_LABEL[SKILLS[k].domain] })
+    ]));
+  });
+  w.appendChild(grid);
+  w.appendChild(el("p", { class:"small muted", text:"Note: the standalone focus pool is being expanded; some skills draw from the main case bank for now." }));
+  return w;
+}
+
+function screenCold(){
+  const w = el("div", { class:"folder" }, [ backBar("PRECINCT 12 / COLD CASES") ]);
+  w.appendChild(el("h2", { text:"Cold Cases" }));
+  const ids = Object.keys(COLD);
+  if (!ids.length){ w.appendChild(el("p", { class:"muted", text:"No open cold cases. A lead missed on the first try lands here for review." })); return w; }
+  w.appendChild(el("p", { class:"muted", text:ids.length+" lead(s) went cold. Reopen to re-try with shuffled choices; answer right to close." }));
+  w.appendChild(el("div", { class:"btn-row" }, [
+    el("button", { class:"btn primary", text:"Reopen All", onclick:()=>startColdReopen(ids) })
+  ]));
+  ids.forEach(id=>{
+    const c = COLD[id]; const q = BANK[c.qid];
+    if (!q) return;
+    w.appendChild(el("div", { class:"clue-card", style:"margin-top:12px" }, [
+      el("div", { class:"ct", text:q.skillLabel+" · you fell for "+(TRAPS[c.pickTrap]||"a trap") }),
+      el("div", { class:"cb", text:q.passage.slice(0,120)+"…" }),
+      el("div", { class:"small oxblood", text:"Your pick: "+c.pickText })
+    ]));
+  });
+  return w;
+}
+
+function screenRecord(){
+  const w = el("div", { class:"folder" }, [ backBar("PRECINCT 12 / DETECTIVE’S RECORD") ]);
+  w.appendChild(el("h2", { text:"Detective’s Record" }));
+  const ft = pct(CAREER.firstTryHits, CAREER.firstTryTotal);
+  w.appendChild(el("p", { html:"<strong>"+CAREER.leadsCracked+"</strong> leads cracked · <strong>"+ft+"%</strong> first-try · streak <strong>"+CAREER.streak.current+"</strong> (best "+CAREER.streak.best+") · cold cases closed <strong>"+CAREER.coldClosed+"</strong>" }));
+  const bars = el("div", { class:"bars" });
+  bars.appendChild(el("h3", { text:"Accuracy by skill (first-try)" }));
+  Object.keys(SKILLS).forEach(k=>{
+    const s = CAREER.skill[k];
+    const rate = s && s.total ? Math.round((s.first/s.total)*100) : 0;
+    bars.appendChild(el("div", { class:"bar-row" }, [
+      el("div", { text:SKILLS[k].label }),
+      el("div", { class:"bar-track" }, [ el("div", { class:"bar-fill", style:"width:"+rate+"%" }) ]),
+      el("div", { class:"mono", text: s&&s.total? rate+"%" : "—" })
+    ]));
+  });
+  w.appendChild(bars);
+  const wk = weakestSkill();
+  if (wk){
+    w.appendChild(el("hr", { class:"divider" }));
+    w.appendChild(el("div", { class:"btn-row" }, [
+      el("div", { html:"<strong>Your next focus:</strong> "+SKILLS[wk].label }),
+      el("button", { class:"btn brass", text:"Drill it →", onclick:()=>startFocus(wk) })
+    ]));
+  }
+  return w;
+}
+
+/* ---------------------------------------------------------------- SETTINGS */
+function screenSettings(){
+  const w = el("div", { class:"folder" }, [ backBar("PRECINCT 12 / SETTINGS") ]);
+  w.appendChild(el("h2", { text:"Settings" }));
+
+  // volume + mute
+  const vol = el("input", { type:"range", min:"0", max:"100", value:String(Math.round(SETTINGS.volume*100)) });
+  vol.addEventListener("input", ()=>{ SETTINGS.volume = (+vol.value)/100; saveSettings(); });
+  vol.addEventListener("change", ()=>{ SFX.cracked(); });
+  const mute = el("input", { type:"checkbox" }); mute.checked = SETTINGS.muted;
+  mute.addEventListener("change", ()=>{ SETTINGS.muted = mute.checked; saveSettings(); if(!SETTINGS.muted) SFX.thud(); });
+
+  w.appendChild(field("Sound volume", vol));
+  w.appendChild(field("Mute all sound", labelWrap(mute, "Muted")));
+
+  // watch
+  const watch = el("input", { type:"checkbox" }); watch.checked = SETTINGS.watch;
+  watch.addEventListener("change", ()=>{ SETTINGS.watch = watch.checked; saveSettings(); });
+  w.appendChild(field("Detective’s Watch (pacing hint, ~71s/lead)", labelWrap(watch, "Show pace")));
+
+  // reduced motion
+  const rm = el("input", { type:"checkbox" }); rm.checked = SETTINGS.reduceMotion;
+  rm.addEventListener("change", ()=>{ SETTINGS.reduceMotion = rm.checked; saveSettings(); });
+  w.appendChild(field("Reduce motion (overrides animation)", labelWrap(rm, "Reduce")));
+
+  // text size
+  const seg = el("div", { class:"seg" });
+  ["S","M","L"].forEach(sz=>{
+    const b = el("button", { class: SETTINGS.textSize===sz?"on":"", text:sz, onclick:()=>{
+      SETTINGS.textSize = sz; saveSettings(); [...seg.children].forEach(c=>c.classList.toggle("on", c.textContent===sz));
+    }});
+    seg.appendChild(b);
+  });
+  w.appendChild(field("Text size", seg));
+
+  // reset
+  w.appendChild(el("hr", { class:"divider" }));
+  const conf = el("input", { type:"text", class:"confirm", placeholder:"type RESET", "aria-label":"type RESET to confirm" });
+  const resetBtn = el("button", { class:"btn", disabled:"true", text:"Reset all data" });
+  conf.addEventListener("input", ()=>{ resetBtn.disabled = conf.value.trim() !== "RESET"; });
+  resetBtn.addEventListener("click", ()=>{
+    if (conf.value.trim() !== "RESET") return;
+    Store.clearAll();
+    SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
+    CAREER = freshCareer(); COLD = {}; CASE_META = {}; clearRun();
+    saveSettings(); persistAll();
+    announce("All data reset."); screenRouter("menu");
+  });
+  w.appendChild(field("Danger zone", el("div", {}, [ el("p",{class:"small muted",text:"Erases progress, cold cases, and stats. Type RESET to confirm."}), conf, el("div",{style:"height:8px"}), resetBtn ])));
+  return w;
+}
+function field(labelText, node){ return el("div", { class:"field" }, [ el("label", { text:labelText }), node ]); }
+function labelWrap(input, txt){ return el("label", { class:"switch" }, [ input, el("span",{text:txt}) ]); }
+
+/* ============================================================================
+   ONBOARDING (first launch only)
+   ============================================================================ */
+function screenOnboarding(){
+  const w = el("div", { class:"folder" });
+  const steps = [
+    { who:"SGT. PIKE", line:"First day at Precinct 12? Grab a coffee. The rule here is simple: every locked lead in a case file is a question. Crack it, the story moves. Miss it, the door stays shut." },
+    { who:"SGT. PIKE", line:"The wrong answers aren’t random. Each one is a trap with a name — the Overstatement, the Half-Truth, the Red Herring, the Wrong Question, the Reversal. Learn the traps and you learn the test." },
+    { who:"SGT. PIKE", line:"Let’s walk one. I’ll have you fall for a trap on purpose, just so you see how it talks back. Then we do it right." }
+  ];
+  let s = 0;
+  const box = el("div", { class:"narrative" });
+  const who = el("div", { class:"who mono" });
+  const line = el("p", { class:"dialogue" });
+  const dwrap = el("div", {}, [ who, line ]);
+  const next = el("button", { class:"btn primary", text:"Next" });
+  const skip = el("button", { class:"btn ghost", text:"Skip tutorial", onclick:finishOnboarding });
+
+  function render(){
+    who.textContent = steps[s].who;
+    typewriter(line, steps[s].line);
+    if (s === steps.length-1) next.textContent = "Try the sample lead";
+  }
+  next.addEventListener("click", ()=>{
+    if (s < steps.length-1){ s++; render(); }
+    else sampleLead();
+  });
+
+  function sampleLead(){
+    box.innerHTML = "";
+    const q = {
+      id:"tutorial", skill:"words-in-context", skillLabel:"Words in Context", domain:"craft", difficulty:"easy",
+      passage:"The detective’s reputation was built not on flashes of genius but on a plodding refusal to quit — he simply outlasted every case.",
+      src:"Tutorial", stem:"As used in the text, “plodding” most nearly means:",
+      choices:[
+        { text:"steady and persistent", correct:true, why:"He ‘refused to quit’ and ‘outlasted’ cases — slow, dogged persistence." },
+        { text:"brilliant and quick", trap:"reversal", why:"The text contrasts him with ‘flashes of genius’ — this is the opposite." },
+        { text:"clumsy and careless", trap:"red-herring", why:"‘Plodding’ implies slow effort, not carelessness; out of scope." },
+        { text:"occasionally effective", trap:"half-truth", why:"Half-right — he’s effective, but the word stresses persistence, not ‘occasional.’" }
+      ]
+    };
+    const stage = { first:true, guidedTrap:true };
+    const card = renderQuestionCard(q, {
+      tutorial:true,
+      onResolved:()=>{
+        const cont = el("div", { class:"toolbar" }, [ el("button", { class:"btn primary", text:"Finish first day →", onclick:finishOnboarding }) ]);
+        card.appendChild(cont);
+      }
+    });
+    box.appendChild(el("p", { class:"kicker", text:"SAMPLE LEAD" }));
+    box.appendChild(el("p", { class:"muted small", text:"Pike’s advice: pick the WRONG one first (try “brilliant and quick”) to see the trap talk back — then choose the right answer." }));
+    box.appendChild(card);
+    // swap controls
+    dwrap.classList.add("hidden"); next.classList.add("hidden");
+  }
+
+  w.appendChild(el("div", { class:"desk-head" }, [ el("div",{class:"badge",text:"DAY ONE"}), el("h2",{text:"Precinct 12 — Orientation"}) ]));
+  w.appendChild(dwrap);
+  w.appendChild(box);
+  w.appendChild(el("div", { class:"toolbar" }, [ next, skip ]));
+  render();
+  return w;
+}
+function finishOnboarding(){
+  SETTINGS.onboarded = true; saveSettings();
+  screenRouter("menu");
+}
+
+/* ============================================================================
+   QUESTION CARD  — the heart of the engine
+   Renders passage + shuffled choices + strike toggles + hint + feedback.
+   opts: { onSolved(result), onResolved(), tutorial, hintExcludeSimilar }
+   ============================================================================ */
+function renderQuestionCard(q, opts={}){
+  // Fisher-Yates shuffle, remap correct index
+  const shuffled = fisherYates(q.choices);
+  const letters = ["A","B","C","D"];
+  const state = { firstTry:true, usedHint:false, solved:false, eliminated:new Set() };
+
+  const card = el("div", { class:"scene" });
+
+  // passage
+  const pass = el("div", { class:"passage" }, [ el("div",{class:"src",text:q.src||q.skillLabel}) ]);
+  if (q.data){
+    const t = el("table", { class:"data" });
+    t.appendChild(el("caption", { text:q.data.caption||"" }));
+    const thr = el("tr"); q.data.headers.forEach(h=> thr.appendChild(el("th",{text:h}))); t.appendChild(thr);
+    q.data.rows.forEach(r=>{ const tr = el("tr"); r.forEach(c=> tr.appendChild(el("td",{text:String(c)}))); t.appendChild(tr); });
+    pass.appendChild(t);
+    if (q.passage) pass.appendChild(el("p",{text:q.passage}));
+  } else {
+    pass.appendChild(el("p", { text:q.passage }));
+  }
+  card.appendChild(pass);
+
+  // stem (may contain an embedded blank/prompt after \n\n)
+  const stemParts = q.stem.split("\n\n");
+  card.appendChild(el("div", { class:"stem", text: stemParts[0] }));
+  if (stemParts[1]) card.appendChild(el("div", { class:"passage", style:"border-left-color:var(--inkblue)" }, [ el("p",{text:stemParts[1]}) ]));
+
+  // choices
+  const choicesWrap = el("div", { class:"choices", role:"group", "aria-label":"Answer choices" });
+  const nodes = [];
+  shuffled.forEach((choice, i)=>{
+    const letter = letters[i];
+    const ctext = el("div", { class:"ctext", text:choice.text });
+    const strikeBtn = el("button", {
+      class:"strike-toggle", "aria-label":"Cross out choice "+letter, title:"Cross out (key "+(i+1)+")",
+      text:"✗",
+      onclick:(e)=>{ e.stopPropagation(); toggleStrike(i); }
+    });
+    const node = el("button", {
+      class:"choice", "data-i":String(i), "aria-label":"Choice "+letter+": "+choice.text,
+      onclick:()=> pick(i)
+    }, [
+      el("span", { class:"letter", text:letter }),
+      ctext,
+      strikeBtn
+    ]);
+    nodes.push(node);
+    choicesWrap.appendChild(node);
+  });
+  card.appendChild(choicesWrap);
+
+  // toolbar: hint + board
+  const feedback = el("div", { class:"feedback hidden", role:"status", "aria-live":"polite" });
+  const hintBtn = el("button", { class:"btn ghost", text:"☎ Consult the Sergeant (costs first-try)", onclick:useHint });
+  const boardBtn = el("button", { class:"btn ghost", text:"📋 Board", onclick:openBoard });
+  const toolbar = el("div", { class:"toolbar" }, [ hintBtn, opts.tutorial?null:boardBtn ]);
+  card.appendChild(toolbar);
+  card.appendChild(feedback);
+
+  function toggleStrike(i){
+    if (state.solved) return;
+    const node = nodes[i];
+    if (state.eliminated.has(i)){ state.eliminated.delete(i); node.classList.remove("struck"); }
+    else { state.eliminated.add(i); node.classList.add("struck"); }
+    SFX.clack();
+  }
+
+  function useHint(){
+    if (state.solved || state.usedHint) return;
+    state.usedHint = true; state.firstTry = false;
+    hintBtn.disabled = true;
+    // eliminate a clearly-wrong choice: a wrong choice that is NOT the trap most similar to correct.
+    // heuristic: prefer red-herring/wrong-question/overstatement over half-truth/reversal.
+    const priority = { "red-herring":0, "wrong-question":1, "overstatement":2, "reversal":3, "half-truth":4 };
+    let target = -1, best = -1;
+    shuffled.forEach((c,i)=>{
+      if (c.correct || state.eliminated.has(i)) return;
+      const p = priority[c.trap] != null ? priority[c.trap] : 2;
+      if (p > best){ best = p; target = i; }   // higher priority number = safer to remove (more clearly wrong)
+    });
+    // we want the CLEAREST wrong = lowest 'similarity to correct' = red-herring(0). Recompute for clarity:
+    best = 99; target = -1;
+    shuffled.forEach((c,i)=>{
+      if (c.correct || state.eliminated.has(i)) return;
+      const p = priority[c.trap] != null ? priority[c.trap] : 2;
+      if (p < best){ best = p; target = i; }
+    });
+    if (target >= 0){ state.eliminated.add(target); nodes[target].classList.add("struck"); }
+    const nudge = HINTS[q.skill] || "Reread the exact words of the passage before comparing the choices.";
+    feedback.className = "feedback"; feedback.innerHTML = "";
+    feedback.appendChild(el("div", { class:"trap-name", text:"Sergeant Pike" }));
+    feedback.appendChild(el("div", { class:"why", text:"“"+nudge+"” I’ve crossed off one that’s clearly not your answer. This lead won’t count as a clean first-try now." }));
+    SFX.slide();
+  }
+
+  function pick(i){
+    if (state.solved) return;
+    if (state.eliminated.has(i)) toggleStrike(i); // picking un-strikes
+    const choice = shuffled[i];
+    const node = nodes[i];
+    if (choice.correct){
+      state.solved = true;
+      node.classList.add("selected-right");
+      node.appendChild(el("span", { class:"mark", text:"✓", "aria-hidden":"true" }));
+      SFX.cracked();
+      showFeedback(true, choice);
+      lockChoices();
+      const result = { firstTry: state.firstTry, usedHint: state.usedHint, solved:true, qid:q.id, skill:q.skill };
+      if (opts.onSolved) opts.onSolved(result);
+      revealCrack(q);
+      if (opts.onResolved) opts.onResolved();
+    } else {
+      state.firstTry = false;
+      node.classList.add("selected-wrong");
+      node.appendChild(el("span", { class:"mark", text:"✗", "aria-hidden":"true" }));
+      node.classList.add("struck");
+      state.eliminated.add(i);
+      if (!motionOff()){ node.classList.add("shake"); setTimeout(()=>node.classList.remove("shake"),200); }
+      SFX.wrong();
+      showFeedback(false, choice);
+      if (opts.onWrong) opts.onWrong(choice);
+    }
+  }
+  function lockChoices(){ nodes.forEach(n=> n.style.pointerEvents="none"); hintBtn.disabled = true; }
+
+  function showFeedback(right, choice){
+    feedback.className = "feedback " + (right?"right":"wrong");
+    feedback.innerHTML = "";
+    if (right){
+      feedback.appendChild(el("div", { class:"trap-name", style:"color:var(--good)", text:"✓ Lead cracked" }));
+      feedback.appendChild(el("div", { class:"why", text: choice.why }));
+    } else {
+      feedback.appendChild(el("div", { class:"trap-name", text:"✗ "+(TRAPS[choice.trap]||"Trap") }));
+      feedback.appendChild(el("div", { class:"why", text: choice.why }));
+      feedback.appendChild(el("div", { class:"small muted", style:"margin-top:6px", text:"Try again — first-try status is gone, but the lead’s still crackable." }));
+    }
+    announce(right ? "Correct. "+choice.why : "Incorrect. "+(TRAPS[choice.trap]||"")+". "+choice.why);
+  }
+
+  function revealCrack(q){
+    const stampWrap = el("div", { style:"margin-top:12px" });
+    const stamp = el("span", { class:"stamp"+(motionOff()?"":" play"), text:"LEAD CRACKED" });
+    stampWrap.appendChild(stamp);
+    if (!motionOff()) setTimeout(()=>SFX.thud(), 60); else SFX.thud();
+    card.appendChild(stampWrap);
+    // clue typewriter reveal
+    const clue = el("div", { class:"clue-card"+(motionOff()?"":" drop"), style:"margin-top:12px" }, [
+      el("div", { class:"ct", text:"Clue — "+q.clue.title }),
+      el("div", { class:"cb" })
+    ]);
+    card.appendChild(clue);
+    typewriter($(".cb", clue), q.clue.text);
+  }
+
+  // keyboard within a card
+  card.tabIndex = -1;
+  card._keyHandler = (e)=>{
+    if (state.solved) return;
+    const k = e.key.toUpperCase();
+    if (["A","B","C","D"].includes(k)){ const i = "ABCD".indexOf(k); if (i < nodes.length){ e.preventDefault(); pick(i); } }
+    else if (["1","2","3","4"].includes(k)){ const i = +k-1; if (i < nodes.length){ e.preventDefault(); toggleStrike(i); } }
+  };
+  return card;
+}
+
+const HINTS = {
+  "words-in-context":"Substitute each choice back into the sentence — only one keeps the original meaning intact.",
+  "text-structure":"Ask what the sentence DOES for the passage, not just what it says.",
+  "cross-text":"Pin down each author’s stance first, then see how the second would answer the first.",
+  "central-ideas":"Find the sentence that everything else supports — that’s the main idea.",
+  "command-evidence":"Match the claim to the exact data point or line that backs it — no more, no less.",
+  "inferences":"Stay on the passage’s leash: the answer must follow necessarily, not just plausibly.",
+  "boundaries":"Check whether each side of the punctuation could stand alone as a sentence.",
+  "form-structure":"Find the real subject and make the verb agree with it — ignore words in between.",
+  "transitions":"Decide the logical relationship (contrast? cause? example?) before you read the options.",
+  "rhetorical":"Re-read the goal in the prompt; the best choice serves that goal exactly."
+};
+
+/* ============================================================================
+   CASE RUNNER (wires the question card into the story + persistence)
+   ============================================================================ */
+function startCase(caseId){
+  newCaseRun(caseId);
+  bumpStreakForToday();
+  playLead();
+}
+function resumeCase(){
+  loadRun();
+  if (!RUN){ screenRouter("menu"); return; }
+  // "Previously on…" recap
+  screenRecap();
+}
+function screenRecap(){
+  const c = CASES[RUN.caseId];
+  const clues = RUN.clues.slice(-2);
+  const w = el("div", { class:"folder" });
+  w.appendChild(el("div", { class:"desk-head" }, [ el("div",{class:"badge",text:"PREVIOUSLY ON"}), el("h2",{text:c.title}) ]));
+  w.appendChild(el("p", { class:"muted", text:"Act "+c.actOf(RUN.idx)+" · "+Object.values(RUN.results).filter(r=>r.solved).length+" leads cracked so far." }));
+  if (clues.length){
+    const g = el("div", { class:"board-grid" });
+    clues.forEach(cl=> g.appendChild(el("div",{class:"clue-card"},[ el("div",{class:"ct",text:cl.title}), el("div",{class:"cb",text:cl.text}) ])));
+    w.appendChild(el("h3",{text:"Last leads on the board"}));
+    w.appendChild(g);
+  } else {
+    w.appendChild(el("p",{text:"You’re at the very start of the case."}));
+  }
+  w.appendChild(el("div", { class:"toolbar" }, [ el("button", { class:"btn primary", text:"Back to the case →", onclick:playLead }) ]));
+  setScreen(w);
+}
+
+let CARD_KEY = null;
+function playLead(){
+  const c = CASES[RUN.caseId];
+  if (RUN.idx >= RUN.order.length){ return screenAccuse(); }
+  const qid = RUN.order[RUN.idx];
+  const q = BANK[qid];
+  RUN.leadStart = Date.now();
+
+  const w = el("div", { class:"folder scene" });
+  // topbar
+  const top = el("div", { class:"topbar" }, [
+    el("div", { class:"crumbs", text: c.title.toUpperCase()+" · ACT "+c.actOf(RUN.idx)+" · LEAD "+(RUN.idx+1)+"/"+RUN.order.length+" · "+q.skillLabel }),
+  ]);
+  const right = el("div", { style:"display:flex;gap:8px;align-items:center" });
+  if (RUN.watch){
+    const watch = el("span", { class:"watch", title:"Detective’s Watch" }, [ el("span",{class:"pip"}), el("span",{class:"mono",text:"on pace"}) ]);
+    right.appendChild(watch);
+    RUN._watchNode = watch;
+  }
+  right.appendChild(el("button", { class:"btn ghost", text:"📋 Board", onclick:openBoard }));
+  right.appendChild(el("button", { class:"btn ghost", text:"Desk", onclick:()=>{ saveProgress(); screenRouter("menu"); } }));
+  top.appendChild(right);
+  w.appendChild(top);
+
+  const card = renderQuestionCard(q, {
+    onSolved:(result)=> onLeadSolved(q, result),
+    onWrong:(choice)=> onLeadWrong(q, choice)
+  });
+  // advance control appears after solve
+  card.dataset.qid = qid;
+  w.appendChild(card);
+  setScreen(w);
+
+  // focus for keyboard
+  setTimeout(()=>{ card.focus(); }, 60);
+  if (CARD_KEY) document.removeEventListener("keydown", CARD_KEY);
+  CARD_KEY = card._keyHandler;
+  document.addEventListener("keydown", CARD_KEY);
+
+  // watch ticker
+  if (RUN.watch) startWatchTicker();
+}
+
+let watchTimer = null;
+function startWatchTicker(){
+  stopWatchTicker();
+  watchTimer = setInterval(()=>{
+    if (!RUN || !RUN._watchNode) return;
+    const secs = (Date.now()-RUN.leadStart)/1000;
+    const late = secs > 90;
+    RUN._watchNode.classList.toggle("late", late);
+    $(".mono", RUN._watchNode).textContent = late ? Math.round(secs)+"s" : "on pace";
+  }, 1000);
+}
+function stopWatchTicker(){ if (watchTimer){ clearInterval(watchTimer); watchTimer=null; } }
+
+function onLeadWrong(q, choice){
+  // record cold case on first miss
+  const prior = RUN.results[q.id];
+  if (!prior || prior.firstTry !== false){
+    // only log the first time they miss it this run
+  }
+  if (!COLD[q.id]){
+    COLD[q.id] = { qid:q.id, pickTrap:choice.trap, pickText:choice.text, when:Date.now() };
+    persistAll();
+  }
+}
+
+function onLeadSolved(q, result){
+  stopWatchTicker();
+  const ms = Date.now() - RUN.leadStart;
+  RUN.perLeadMs[q.id] = ms;
+  RUN.results[q.id] = { firstTry: result.firstTry && !result.usedHint, solved:true, usedHint:result.usedHint, ms };
+  // pin clue
+  if (!RUN.clues.find(c=>c.title===q.clue.title)) RUN.clues.push({ title:q.clue.title, text:q.clue.text });
+  // career
+  CAREER.leadsCracked++;
+  CAREER.firstTryTotal++;
+  if (RUN.results[q.id].firstTry) CAREER.firstTryHits++;
+  recordAnswer(q, RUN.results[q.id].firstTry, true);
+  // if this closes a cold case
+  if (COLD[q.id]){ delete COLD[q.id]; CAREER.coldClosed++; }
+  saveProgress();
+
+  // show advance
+  const card = $(".scene .choices") ? $(".scene") : APP.querySelector(".scene");
+  const host = APP.querySelector('[data-qid="'+q.id+'"]') || APP.querySelector(".scene");
+  const cont = el("div", { class:"toolbar" }, [
+    el("button", { class:"btn primary", text: (RUN.idx+1 < RUN.order.length ? "Next lead →" : "To the accusation →"), onclick:()=>{ RUN.idx++; saveProgress(); playLead(); } })
+  ]);
+  (host||card).appendChild(cont);
+  announce("Lead cracked. "+q.clue.title+": "+q.clue.text);
+}
+
+function saveProgress(){ saveRun(); persistAll(); }
+
+/* ------------------------------------------------ evidence board overlay */
+function openBoard(){
+  const back = el("div", { class:"modal-back", onclick:(e)=>{ if(e.target===back) closeOverlay(); } });
+  const clues = RUN ? RUN.clues : [];
+  const panel = el("div", { class:"folder modal" }, [
+    el("div", { class:"topbar" }, [ el("h2",{text:"Evidence Board"}), el("button",{class:"btn ghost",text:"Close (Esc)",onclick:closeOverlay}) ])
+  ]);
+  if (RUN){
+    const c = CASES[RUN.caseId];
+    panel.appendChild(el("p", { class:"muted", text:c.title+" — Act "+c.actOf(RUN.idx)+". Clues chain toward means, motive, and opportunity." }));
+    panel.appendChild(el("h3",{text:"Suspects"}));
+    const sg = el("div", { class:"board-grid" });
+    c.suspects.forEach(s=> sg.appendChild(el("div",{class:"suspect"},[ el("div",{class:"mug",text:s.tag}), el("div",{},[ el("strong",{text:s.name}), el("div",{class:"small muted",text:s.role}) ]) ])));
+    panel.appendChild(sg);
+  }
+  panel.appendChild(el("h3",{style:"margin-top:14px",text:"Clues pinned ("+clues.length+")"}));
+  if (!clues.length) panel.appendChild(el("p",{class:"muted",text:"No clues yet — crack a lead."}));
+  const g = el("div", { class:"board-grid" });
+  clues.forEach(cl=> g.appendChild(el("div",{class:"clue-card"},[ el("div",{class:"ct",text:cl.title}), el("div",{class:"cb",text:cl.text}) ])));
+  panel.appendChild(g);
+  if (RUN && RUN.idx >= RUN.order.length){
+    panel.appendChild(el("div",{class:"toolbar"},[ el("button",{class:"btn primary",text:"Make the accusation →",onclick:()=>{ closeOverlay(); screenAccuse(); }}) ]));
+  }
+  back.appendChild(panel);
+  OVER.appendChild(back);
+}
+function closeOverlay(){ OVER.innerHTML = ""; SFX.heartbeat(false); }
+
+/* ------------------------------------------------ accusation */
+function screenAccuse(){
+  const c = CASES[RUN.caseId];
+  const w = el("div", { class:"folder" });
+  w.appendChild(el("div",{class:"desk-head"},[ el("div",{class:"badge",text:"THE ACCUSATION"}), el("h2",{text:"Name the killer"}) ]));
+  w.appendChild(el("p",{class:"muted",text:"Review the board, then charge one suspect. A wrong charge sends you back to the evidence — no penalty but your pride."}));
+  const g = el("div",{class:"board-grid"});
+  c.suspects.forEach(s=>{
+    const node = el("button", { class:"suspect pick", onmouseenter:()=>SFX.heartbeat(true), onmouseleave:()=>SFX.heartbeat(false), onclick:()=>confirmAccuse(s) }, [
+      el("div",{class:"mug",text:s.tag}), el("div",{},[ el("strong",{text:s.name}), el("div",{class:"small muted",text:s.role}) ])
+    ]);
+    g.appendChild(node);
+  });
+  w.appendChild(g);
+  w.appendChild(el("div",{class:"toolbar"},[ el("button",{class:"btn ghost",text:"📋 Review board first",onclick:openBoard}) ]));
+  setScreen(w);
+}
+function confirmAccuse(s){
+  SFX.heartbeat(false);
+  const back = el("div", { class:"modal-back" });
+  const panel = el("div", { class:"folder modal" }, [
+    el("h2",{text:"Accuse "+s.name+"?"}),
+    el("p",{text:"This is your formal charge as lead detective. Be sure the evidence holds."}),
+    el("div",{class:"btn-row"},[
+      el("button",{class:"btn primary",text:"Yes — charge "+s.name,onclick:()=>{ closeOverlay(); resolveAccusation(s); }}),
+      el("button",{class:"btn ghost",text:"Not yet",onclick:closeOverlay})
+    ])
+  ]);
+  back.appendChild(panel); OVER.appendChild(back);
+}
+function resolveAccusation(s){
+  const c = CASES[RUN.caseId];
+  RUN.accuseAttempts++;
+  if (s.id === c.culprit){ caseSolved(); }
+  else {
+    const w = el("div",{class:"folder"});
+    w.appendChild(el("div",{class:"desk-head"},[ el("div",{class:"badge",text:"CHARGE DISMISSED"}), el("h2",{text:"That won’t hold"}) ]));
+    w.appendChild(el("p",{html: wrongAccusationText(c, s) }));
+    w.appendChild(el("div",{class:"toolbar"},[
+      el("button",{class:"btn primary",text:"Back to the evidence board",onclick:screenAccuse}),
+      el("button",{class:"btn ghost",text:"Review clues",onclick:openBoard})
+    ]));
+    setScreen(w);
+    saveProgress();
+  }
+}
+function wrongAccusationText(c, s){
+  const generic = "The clues on your board don’t close the loop on "+s.name+". Re-read them: the timeline, the locked room, and the note have to point at one person and only one.";
+  const specifics = {
+    vera:"Vera had motive — the role — but the notebook only proves ambition, not presence at the scene. Nothing on the board puts her by that window.",
+    clay:"Clay’s name is on the note, but being feared isn’t being guilty; his whereabouts during the curtain aren’t contradicted by any clue you’ve pinned.",
+    marg:"Marguerite’s grief is suspicious and her credit was stolen, but motive without opportunity isn’t a case. Show she could reach the locked room.",
+    oscar:"Oscar knew the hidden sightlines and had a ledger — but make sure a clue actually ties him to the open window and the wet-ink note before you charge him.",
+    rho:"Rho’s greenroom alibi is loud and convenient, but ‘convenient’ isn’t ‘broken.’ You need a clue that places him where he claimed he wasn’t."
+  };
+  return (specifics[s.id]||generic) + "<br><br><span class='small muted'>Attempts so far: "+RUN.accuseAttempts+". No penalty — but a good detective charges once.</span>";
+}
+
+function caseSolved(){
+  const c = CASES[RUN.caseId];
+  // rank
+  const total = RUN.order.length;
+  const firstTryHits = Object.values(RUN.results).filter(r=>r.firstTry).length;
+  const rank = rankFor(firstTryHits, total);
+  // persist meta
+  const meta = CASE_META[c.id] || { attempts:0 };
+  meta.solved = true;
+  meta.attempts = (meta.attempts||0)+1;
+  const better = !meta.bestRank || rankIndex(rank) < rankIndex(meta.bestRank);
+  if (better) meta.bestRank = rank;
+  CASE_META[c.id] = meta;
+  // session sparkline point
+  CAREER.sessions.push(pct(firstTryHits, total));
+  if (CAREER.sessions.length > 10) CAREER.sessions = CAREER.sessions.slice(-10);
+  persistAll();
+  clearRun();
+
+  const w = el("div",{class:"folder"});
+  w.appendChild(el("div",{class:"desk-head"},[ el("div",{class:"badge",text:"CASE CLOSED"}), el("h2",{text:c.title+" — Solved"}) ]));
+  w.appendChild(el("p",{html:"<strong>The solution.</strong> "+SOLUTIONS[c.id]}));
+  w.appendChild(el("hr",{class:"divider"}));
+  w.appendChild(el("h3",{text:"End-of-case report"}));
+  w.appendChild(el("p",{html:"First-try: <strong>"+firstTryHits+"/"+total+"</strong> · Rank: <span class='rank-badge'>"+rank+"</span>"+(better?" (new best!)":"")}));
+  // per-skill for this case
+  const bySkill = {};
+  RUN && null;
+  w.appendChild(el("div",{class:"toolbar"},[
+    el("button",{class:"btn primary",text:"Back to the desk",onclick:()=>screenRouter("menu")}),
+    el("button",{class:"btn ghost",text:"Replay for the record",onclick:()=>startCase(c.id)})
+  ]));
+  const wk = weakestSkill();
+  if (wk) w.appendChild(el("p",{class:"muted",style:"margin-top:10px",html:"Weakest skill right now: <strong>"+SKILLS[wk].label+"</strong> — try Focus Mode."}));
+  setScreen(w);
+}
+function rankIndex(r){ return ["Master Detective","Senior Investigator","Detective Second Grade","Rookie"].indexOf(r); }
+
+const SOLUTIONS = {
+  case1:"The window above the sink opened only a hand’s width — too narrow for a person, but not for the counterweight line Oscar Bell knew ran behind that wall. He never entered the locked room; he reached it the way only a thirty-year stagehand could, and the wet ink on the note showed Mercer was still writing when the house went dark. Means, opportunity, and the ledger that gave him motive all converge on Bell. (Full evidence chain expands as Act II and III are authored.)"
+};
+
+/* ============================================================================
+   FOCUS MODE
+   ============================================================================ */
+function startFocus(skill){
+  // draw from focus pool + matching main-bank questions, shuffle, take up to 10
+  const pool = Object.values(BANK).filter(q=> q.skill === skill);
+  const order = fisherYates(pool).slice(0, Math.min(10, pool.length)).map(q=>q.id);
+  if (!order.length){ alert("No questions for this skill yet — more are being authored."); return; }
+  RUN = { mode:"focus", caseId:null, skill, order, idx:0, results:{}, clues:[], watch:SETTINGS.watch, startedAt:Date.now(), perLeadMs:{}, leadStart:Date.now(), accuseAttempts:0 };
+  bumpStreakForToday();
+  saveRun();
+  playFocusLead();
+}
+function playFocusLead(){
+  if (RUN.idx >= RUN.order.length) return focusReport();
+  const q = BANK[RUN.order[RUN.idx]];
+  RUN.leadStart = Date.now();
+  const w = el("div",{class:"folder scene"});
+  w.appendChild(el("div",{class:"topbar"},[
+    el("div",{class:"crumbs",text:"FOCUS · "+SKILLS[RUN.skill].label+" · LEAD "+(RUN.idx+1)+"/"+RUN.order.length}),
+    el("button",{class:"btn ghost",text:"Desk",onclick:()=>{ saveProgress(); screenRouter("menu"); }})
+  ]));
+  const card = renderQuestionCard(q, {
+    onSolved:(result)=>{
+      RUN.results[q.id] = { firstTry: result.firstTry && !result.usedHint, solved:true };
+      CAREER.leadsCracked++; CAREER.firstTryTotal++;
+      if (RUN.results[q.id].firstTry) CAREER.firstTryHits++;
+      recordAnswer(q, RUN.results[q.id].firstTry, true);
+      if (COLD[q.id]){ delete COLD[q.id]; CAREER.coldClosed++; }
+      persistAll(); saveRun();
+      const cont = el("div",{class:"toolbar"},[ el("button",{class:"btn primary",text:(RUN.idx+1<RUN.order.length?"Next →":"Focus report →"),onclick:()=>{ RUN.idx++; saveRun(); playFocusLead(); }}) ]);
+      card.appendChild(cont);
+    },
+    onWrong:(choice)=>{ if (!COLD[q.id]){ COLD[q.id] = { qid:q.id, pickTrap:choice.trap, pickText:choice.text, when:Date.now() }; persistAll(); } }
+  });
+  w.appendChild(card);
+  setScreen(w);
+  setTimeout(()=>card.focus(),60);
+  if (CARD_KEY) document.removeEventListener("keydown", CARD_KEY);
+  CARD_KEY = card._keyHandler; document.addEventListener("keydown", CARD_KEY);
+}
+function focusReport(){
+  const total = RUN.order.length;
+  const hits = Object.values(RUN.results).filter(r=>r.firstTry).length;
+  const rank = rankFor(hits, total);
+  CAREER.sessions.push(pct(hits,total)); if (CAREER.sessions.length>10) CAREER.sessions = CAREER.sessions.slice(-10);
+  persistAll(); const skill = RUN.skill; clearRun();
+  const w = el("div",{class:"folder"});
+  w.appendChild(el("div",{class:"desk-head"},[ el("div",{class:"badge",text:"FOCUS COMPLETE"}), el("h2",{text:SKILLS[skill].label}) ]));
+  w.appendChild(el("p",{html:"First-try: <strong>"+hits+"/"+total+"</strong> · Rank: <span class='rank-badge'>"+rank+"</span>"}));
+  w.appendChild(el("div",{class:"toolbar"},[
+    el("button",{class:"btn primary",text:"Back to the desk",onclick:()=>screenRouter("menu")}),
+    el("button",{class:"btn ghost",text:"Run it again",onclick:()=>startFocus(skill)})
+  ]));
+  setScreen(w);
+}
+
+/* ------------------------------------------------ cold case reopen */
+function startColdReopen(ids){
+  const order = fisherYates(ids.filter(id=>BANK[COLD[id].qid])).map(id=>COLD[id].qid);
+  if (!order.length){ screenRouter("cold"); return; }
+  RUN = { mode:"cold", caseId:null, skill:null, order, idx:0, results:{}, clues:[], watch:false, startedAt:Date.now(), perLeadMs:{}, leadStart:Date.now() };
+  playColdLead();
+}
+function playColdLead(){
+  if (RUN.idx >= RUN.order.length){ screenRouter("cold"); return; }
+  const q = BANK[RUN.order[RUN.idx]];
+  const w = el("div",{class:"folder scene"});
+  w.appendChild(el("div",{class:"topbar"},[
+    el("div",{class:"crumbs",text:"COLD CASE REVIEW · "+(RUN.idx+1)+"/"+RUN.order.length+" · "+q.skillLabel}),
+    el("button",{class:"btn ghost",text:"Desk",onclick:()=>screenRouter("menu")})
+  ]));
+  const card = renderQuestionCard(q, {
+    onSolved:(result)=>{
+      if (result.firstTry){ if (COLD[q.id]){ delete COLD[q.id]; CAREER.coldClosed++; persistAll(); } }
+      recordAnswer(q, result.firstTry, true);
+      CAREER.leadsCracked++;
+      persistAll();
+      const label = COLD[q.id] ? "Still open — next →" : "Closed ✓ next →";
+      const cont = el("div",{class:"toolbar"},[ el("button",{class:"btn primary",text:(RUN.idx+1<RUN.order.length?label:"Done →"),onclick:()=>{ RUN.idx++; playColdLead(); }}) ]);
+      card.appendChild(cont);
+    }
+  });
+  w.appendChild(card);
+  setScreen(w);
+  if (CARD_KEY) document.removeEventListener("keydown", CARD_KEY);
+  CARD_KEY = card._keyHandler; document.addEventListener("keydown", CARD_KEY);
+}
+
+/* ============================================================================
+   GLOBAL KEYS
+   ============================================================================ */
+document.addEventListener("keydown", (e)=>{
+  if (e.key === "Escape"){
+    if (OVER.firstChild) closeOverlay();
+    else if (RUN) openBoard();
+  }
+});
+
+/* ============================================================================
+   DEV SELF-TEST  (answer-position distribution)  — window.__cfSelfTest()
+   ============================================================================ */
+window.__cfSelfTest = function(n){
+  n = n || 100;
+  const all = Object.values(BANK);
+  const counts = { A:0,B:0,C:0,D:0 };
+  for (let t=0;t<n;t++){
+    const q = all[t % all.length];
+    const sh = fisherYates(q.choices);
+    const idx = sh.findIndex(c=>c.correct);
+    counts["ABCD"[idx]]++;
+  }
+  console.log("Correct-answer position over "+n+" renders:", counts);
+  return counts;
+};
+
+/* ============================================================================
+   BOOT
+   ============================================================================ */
+function firstInteractionUnlock(){
+  SFX.unlock();
+  window.removeEventListener("pointerdown", firstInteractionUnlock);
+  window.removeEventListener("keydown", firstInteractionUnlock);
+  window.removeEventListener("touchend", firstInteractionUnlock);
+}
+window.addEventListener("pointerdown", firstInteractionUnlock);
+window.addEventListener("keydown", firstInteractionUnlock);
+window.addEventListener("touchend", firstInteractionUnlock);
+
+function boot(){
+  applySettings();
+  if (!SETTINGS.onboarded){ setScreen(screenOnboarding(), { instant:true }); }
+  else { setScreen(screenMenu(), { instant:true }); }
+}
+boot();
+</script>
+</body>
+</html>
