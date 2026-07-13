@@ -523,7 +523,7 @@ const CASE1_QUESTIONS = [
     src:"Convention — Sentence Boundaries",
     stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe window above the sink was open barely a hand’s width, ____ it was enough.",
     choices:[
-      { text:"open; but", trap:"form-structure", why:"A semicolon must join two independent clauses and cannot sit directly before the coordinating conjunction “but.”" },
+      { text:"open; but", trap:"wrong-question", why:"A semicolon must join two independent clauses and cannot sit directly before the coordinating conjunction “but”; this applies a real rule in the wrong place." },
       { text:"open, but", correct:true, why:"Two independent clauses joined by the coordinating conjunction “but” take a comma before the conjunction — the standard rule." },
       { text:"open but", trap:"half-truth", why:"Omitting the comma before “but” when it joins two independent clauses is a punctuation error, even though the sentence is readable." },
       { text:"open: but", trap:"red-herring", why:"A colon introduces an explanation or list; it cannot join two clauses before a coordinating conjunction." }
@@ -620,6 +620,253 @@ const CASE1_QUESTIONS = [
       { text:"his former partner:", trap:"wrong-question", why:"A colon has already introduced the list; a second colon mid-series is not a valid separator." }
     ],
     clue:{ title:"The Note", text:"Hotel stationery, ink still wet. Mercer had listed three people he feared: his director, his former partner, and a third name — smudged." }
+  },
+
+  /* ---- ACT II (leads 10–19): medium; a false trail toward Vera, then a twist ---- */
+  {
+    id:"c1-10", skill:"words-in-context", difficulty:"medium",
+    passage:"A ticket-taker named Prewitt remembered Vera clearly. She had come down the east corridor toward the dressing rooms at half past nine, he said, moving with a purpose he found furtive — glancing back once, twice, before the shadows took her.",
+    src:"Interview — The Ticket-Taker",
+    stem:"As used in the text, “furtive” most nearly means:",
+    choices:[
+      { text:"secretive", correct:true, why:"Glancing back before ‘the shadows took her’ describes someone trying not to be seen — the core sense of ‘furtive.’" },
+      { text:"hurried", trap:"half-truth", why:"She moved ‘with purpose,’ which may suggest haste, but ‘furtive’ specifically means sneaky, not merely fast." },
+      { text:"graceful", trap:"red-herring", why:"Nothing concerns her elegance; the word is about concealment, so this is out of scope." },
+      { text:"reckless", trap:"reversal", why:"Someone glancing back to avoid notice is being careful, the opposite of reckless." }
+    ],
+    clue:{ title:"Vera, Placed", text:"A ticket-taker puts Vera in the east corridor toward the dressing rooms at 9:30 — moving in secret." }
+  },
+  {
+    id:"c1-11", skill:"boundaries", difficulty:"medium",
+    passage:"Prewitt gave his statement in a careful, looping hand, insisting every word be read back to him.",
+    src:"Convention — Independent Clauses",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nI saw her go toward the rooms; ____ I never saw her come back.",
+    choices:[
+      { text:"however,", correct:true, why:"A semicolon joins two independent clauses; a conjunctive adverb like ‘however’ that follows it takes a comma after it. ‘…rooms; however, I never…’ is correct." },
+      { text:"however", trap:"half-truth", why:"‘However’ as a conjunctive adverb after a semicolon needs a comma following it; omitting the comma is a punctuation error." },
+      { text:"but however,", trap:"red-herring", why:"‘But’ and ‘however’ are redundant here, and stacking them creates a faulty, wordy connection." },
+      { text:"however;", trap:"wrong-question", why:"A second semicolon after ‘however’ leaves the following clause improperly attached; the break belongs before ‘however,’ not after." }
+    ],
+    clue:{ title:"Never Came Back", text:"Prewitt: Vera went toward the rooms and he ‘never saw her come back’ — through that corridor, at least." }
+  },
+  {
+    id:"c1-12", skill:"text-structure", difficulty:"medium",
+    passage:"Halloran walked the east corridor himself. A single working sconce threw a wedge of light across the boards; beyond it, the passage folded into a dark that even Prewitt’s sharp eyes could not have pierced. A person could enter that dark and, thirty feet on, turn down any of three branching halls unseen.",
+    src:"Case Log — The Corridor",
+    stem:"What is the main structural function of this paragraph within the investigation?",
+    choices:[
+      { text:"It complicates the witness account by showing the corridor could hide where Vera actually went.", correct:true, why:"The description establishes that beyond the light, a person’s path can’t be tracked — quietly undercutting the certainty of Prewitt’s ‘toward the dressing rooms.’" },
+      { text:"It confirms that Vera must have entered Mercer’s dressing room.", trap:"overstatement", why:"The paragraph shows the path is untraceable — which is the opposite of confirming a specific destination." },
+      { text:"It describes the theater’s lighting for atmosphere alone.", trap:"red-herring", why:"The lighting detail has an investigative function (it limits what Prewitt could see); calling it mere atmosphere misreads its purpose." },
+      { text:"It proves Prewitt lied about seeing Vera.", trap:"half-truth", why:"It questions how much Prewitt could see, not his honesty; nothing suggests he lied." }
+    ],
+    clue:{ title:"Three Branching Halls", text:"Past the one lit sconce, the corridor splits three ways in the dark. Prewitt could not have known which way Vera turned." }
+  },
+  {
+    id:"c1-13", skill:"command-evidence", difficulty:"medium",
+    data:{ caption:"Greenroom sign-out log, opening night (Act III began ≈ 9:45 p.m.)", headers:["Suspect","Left greenroom","Left theater?"], rows:[
+      ["L. Rho","—","No"],
+      ["V. Lindqvist","9:48 p.m.","No"],
+      ["D. Clay","9:20 p.m.","No (to booth)"],
+      ["M. Fenn","9:30 p.m.","Yes"]
+    ]},
+    passage:"Halloran wanted to know who could have reached Mercer once the final act was under way. The greenroom kept a sign-out log by the door, and its columns, read together, quietly narrowed the field to those still inside the theater after the curtain rose.",
+    src:"Evidence — Sign-Out Log",
+    stem:"Which choice most effectively uses data from the log to support the claim that Vera was the only suspect who left the greenroom after the act began yet stayed inside the theater?",
+    choices:[
+      { text:"Lindqvist left the greenroom at 9:48 p.m. — after the act began — and did not leave the theater.", correct:true, why:"This is the only entry that satisfies both conditions in the claim: departure after 9:45 and remaining in the building." },
+      { text:"Clay left the greenroom at 9:20 p.m. and went to the booth.", trap:"wrong-question", why:"Clay stayed in the theater, but he left at 9:20 — before the act began — so his entry doesn’t match ‘after the act began.’" },
+      { text:"Fenn left the greenroom at 9:30 p.m. and remained available backstage.", trap:"half-truth", why:"The log shows Fenn left the theater entirely, so ‘remained available backstage’ contradicts the data." },
+      { text:"Rho left the greenroom at 9:48 p.m., the same time as Lindqvist.", trap:"red-herring", why:"The log marks Rho’s departure as ‘—’: he never left the greenroom, so this misreads the table." }
+    ],
+    clue:{ title:"Only Vera Fits — For Now", text:"Sign-out log: only Vera left the greenroom after the act began and stayed in the building. The trail points hard at her." }
+  },
+  {
+    id:"c1-14", skill:"words-in-context", difficulty:"medium",
+    passage:"Confronted, Vera did not flinch. “Yes, I went down there. To return his wretched notebook — mine, really; I’d copied his blocking into it for three years. I left it outside his door and I went to my post. I did not go in. I have never once been permitted through that door, Inspector, and I was not going to start on the night it would hang me.”",
+    src:"Interview — Vera Responds",
+    stem:"As used in the text, “post” most nearly means:",
+    choices:[
+      { text:"assigned station", correct:true, why:"An understudy’s ‘post’ is the place she is stationed during a performance; the sentence contrasts going there with going into the room." },
+      { text:"mailed letter", trap:"red-herring", why:"‘Post’ can mean mail, but nothing here involves correspondence; the context is her position during the show." },
+      { text:"wooden support", trap:"red-herring", why:"A ‘post’ can be a beam, but she ‘went to’ it as a location/duty, not an object." },
+      { text:"public announcement", trap:"half-truth", why:"This sense of ‘post’ exists, but it doesn’t fit ‘went to my ___,’ which names a place she stands." }
+    ],
+    clue:{ title:"Vera’s Account", text:"Vera says she left the notebook outside the door and went to her post — and swears she never went in." }
+  },
+  {
+    id:"c1-15", skill:"text-structure", difficulty:"medium",
+    passage:"The notebook told its own time. On the final page, in Vera’s cramped hand, ran the cues of Act III — and against the line “the amber wash falls,” she had written, as she always did, the exact clock reading she saw on the prompt-corner monitor: 10:01. That amber cue fires from the prompt corner and nowhere else. To write it, she had to be standing there, stage left, the length of the theater from Mercer’s room.",
+    src:"Evidence — The Notebook’s Clock",
+    stem:"What is the primary purpose of the detail that the amber cue “fires from the prompt corner and nowhere else”?",
+    choices:[
+      { text:"To establish that Vera’s own notebook places her far from the murder scene at the critical minute.", correct:true, why:"If the cue can only be logged from the prompt corner and she logged it at 10:01, the notebook proves she was there — not in the dressing room. This is the twist that breaks the false trail." },
+      { text:"To explain how theatrical lighting cues are technically operated.", trap:"red-herring", why:"The mechanics of the cue serve the alibi argument; the passage isn’t a lesson in stagecraft." },
+      { text:"To suggest Vera fabricated the timestamp to protect herself.", trap:"reversal", why:"The passage treats the cue as something she ‘had to be standing there’ to write — evidence for her, not a fabrication against her." },
+      { text:"To show that Vera admired the play’s design.", trap:"wrong-question", why:"Her admiration is beside the point; the detail functions as an alibi, answering ‘where was she,’ not ‘what did she like.’" }
+    ],
+    clue:{ title:"TWIST — Vera Cleared", text:"Her notebook logs the 10:01 amber cue, which can only be seen from the prompt corner — stage left, far from the room. Vera was at her post. The false trail collapses." }
+  },
+  {
+    id:"c1-16", skill:"form-structure", difficulty:"medium",
+    passage:"With Vera cleared and the false trail gone cold, Halloran returned to the impossible room and to the one exit he felt he had dismissed too quickly: the small window set high above the sink, its latch stiff with old paint.",
+    src:"Convention — Modifier Placement",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\n____ the sill wore an unbroken film of dust that no climbing hand had smeared.",
+    choices:[
+      { text:"Opened barely a hand’s width, the window let in cold air, and", trap:"half-truth", why:"This dangles: the modifier ‘Opened barely a hand’s width’ then attaches to ‘the sill,’ implying the sill was opened. It also creates a comma splice with ‘and.’" },
+      { text:"Though the window opened barely a hand’s width,", correct:true, why:"A clear subordinate clause with its own subject (‘the window’) modifies the main clause without dangling; ‘the sill wore…’ follows correctly." },
+      { text:"The window, opening barely a hand’s width and", trap:"wrong-question", why:"This leaves the sentence without a complete main clause — a fragment joined awkwardly to ‘the sill wore…’" },
+      { text:"Opening barely a hand’s width the window, and", trap:"reversal", why:"The word order scrambles subject and modifier and adds a stray ‘and,’ producing an ungrammatical clause." }
+    ],
+    clue:{ title:"Undisturbed Sill", text:"The window opens only a hand’s width, and its sill wears unbroken dust — no one climbed through it. The exit is still impossible." }
+  },
+  {
+    id:"c1-17", skill:"cross-text", difficulty:"medium",
+    passage:"Two accounts covered the greenroom. Rho’s: “I never left. I poured drinks for the chorus until someone screamed.” A waiter’s, given separately: “Mr. Rho was the loudest man in the room the whole act — I refilled his tray four times and he never once stepped out.”",
+    src:"Evidence — Two Accounts",
+    stem:"How does the waiter’s statement most directly bear on Rho’s?",
+    choices:[
+      { text:"It independently corroborates Rho’s claim that he stayed in the greenroom throughout the act.", correct:true, why:"The waiter, questioned separately, confirms Rho ‘never once stepped out’ — an outside source supporting Rho’s own account." },
+      { text:"It contradicts Rho by placing him outside the greenroom.", trap:"reversal", why:"The waiter says the exact opposite — that Rho never stepped out — so it supports rather than contradicts." },
+      { text:"It shows Rho’s loudness was a deliberate performance to build an alibi.", trap:"overstatement", why:"The passage reports the loudness but never attributes a scheming motive to it; that reads in more than the text gives." },
+      { text:"It proves Rho served exactly four drinks.", trap:"wrong-question", why:"The ‘four times’ is incidental detail; the relevant point is corroboration of his presence, not a drink tally." }
+    ],
+    clue:{ title:"Rho’s Alibi Holds", text:"A waiter, questioned separately, confirms Rho never left the greenroom all act. Rho is out." }
+  },
+  {
+    id:"c1-18", skill:"transitions", difficulty:"medium",
+    passage:"Clay’s alibi was a matter of record. The booth log timestamped his voice on the director’s headset calling cues from 9:20 until the house lights rose — a continuous line no one could fake. ____ his name on Mercer’s note, Halloran crossed him off with something close to regret.",
+    src:"Case Log — The Director’s Line",
+    stem:"Which choice completes the text with the most logical transition?",
+    choices:[
+      { text:"Despite", correct:true, why:"His name on the note points toward guilt, yet the airtight booth log clears him. ‘Despite’ signals that the log outweighs the suspicious note." },
+      { text:"Because of", trap:"reversal", why:"‘Because of’ would mean the note caused Halloran to clear him — but the note is incriminating; it’s the alibi that clears him." },
+      { text:"In addition to", trap:"wrong-question", why:"‘In addition to’ adds parallel items; here two facts pull in opposite directions, so a contrast is needed, not addition." },
+      { text:"As for", trap:"half-truth", why:"‘As for’ merely shifts topic; it misses the pointed contrast between the incriminating note and the exonerating log." }
+    ],
+    clue:{ title:"Clay’s Alibi Holds", text:"The booth log has Clay on headset calling cues 9:20 to curtain — unbroken. Named on the note, but cleared by the record." }
+  },
+  {
+    id:"c1-19", skill:"boundaries", difficulty:"medium",
+    passage:"That left the last of the plainly written names — the note’s ‘former partner,’ the one suspect whose smoothed-over grief had struck Halloran, from the first, as a thing rehearsed rather than felt.",
+    src:"Convention — Nonrestrictive Element",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nMarguerite Fenn, ____ fitting had been cancelled that morning, had signed out of the theater at 9:30 and not returned.",
+    choices:[
+      { text:"whose", correct:true, why:"A nonrestrictive clause adding information about Marguerite and showing possession of ‘fitting’ needs the possessive relative pronoun ‘whose.’" },
+      { text:"who’s", trap:"half-truth", why:"‘Who’s’ is the contraction of ‘who is’ and can’t show possession of ‘fitting’; it’s a common homophone error." },
+      { text:"whom", trap:"wrong-question", why:"‘Whom’ is an object pronoun and can’t modify the noun ‘fitting’; the slot requires a possessive." },
+      { text:"which", trap:"red-herring", why:"‘Which’ refers to things, not a person, and can’t take the possessive role before ‘fitting’ here." }
+    ],
+    clue:{ title:"Marguerite’s Alibi Holds", text:"Fenn’s fitting was cancelled; she signed out at 9:30 and never came back. Motive, yes — opportunity, no." }
+  },
+
+  /* ---- ACT III (leads 20–27): medium→hard; the chain converges ---- */
+  {
+    id:"c1-20", skill:"words-in-context", difficulty:"hard",
+    passage:"Three names, three alibis — and yet Mercer was dead behind a bolted door. Halloran had been treating the room as a box with one door and one useless window. Now he considered that a theater is not a box at all but a machine, threaded through its walls with the counterweight lines that fly the scenery: a lattice of shafts and pulleys that only one kind of person ever learned to traverse.",
+    src:"Case Log — The Machine in the Walls",
+    stem:"As used in the text, “traverse” most nearly means:",
+    choices:[
+      { text:"move through", correct:true, why:"The counterweight ‘lattice of shafts’ is something a person ‘learned to’ pass along or through — ‘traverse’ means to move across or through it." },
+      { text:"understand", trap:"half-truth", why:"One might understand the system, but the sentence stresses physically getting through the shafts, not merely comprehending them." },
+      { text:"construct", trap:"red-herring", why:"No one is building the lattice here; they are passing along it, so ‘construct’ is out of scope." },
+      { text:"avoid", trap:"reversal", why:"To ‘traverse’ the shafts is to go through them — the opposite of avoiding them." }
+    ],
+    clue:{ title:"Not a Box — a Machine", text:"The walls are threaded with counterweight shafts. The room isn’t sealed to someone who can move through the theater’s hidden lattice." }
+  },
+  {
+    id:"c1-21", skill:"boundaries", difficulty:"hard",
+    passage:"Only one man had spent thirty years in those walls.",
+    src:"Convention — Colon Usage",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nIn Oscar Bell’s locker Halloran found the thing the ledger had only hinted ____ a second, oiled key to the counterweight gallery behind the dressing rooms.",
+    choices:[
+      { text:"at:", correct:true, why:"The first clause is independent and complete (‘…had only hinted at’), so a colon may introduce the noun phrase that specifies the ‘thing.’ The preposition ‘at’ belongs to ‘hinted at.’" },
+      { text:"at,", trap:"half-truth", why:"A comma can’t introduce this appositive specification the way the sentence needs; a colon is required to point forward to the revealed object." },
+      { text:"at;", trap:"wrong-question", why:"A semicolon must join two independent clauses, but ‘a second, oiled key…’ is a noun phrase, not a clause, so a semicolon is wrong." },
+      { text:"at", trap:"reversal", why:"With no punctuation the specifying phrase runs into the clause ungrammatically; the sentence needs a colon to set off what was found." }
+    ],
+    clue:{ title:"The Second Key", text:"Bell’s locker holds an oiled key to the counterweight gallery behind the dressing rooms — a way in that leaves the door bolted." }
+  },
+  {
+    id:"c1-22", skill:"command-evidence", difficulty:"hard",
+    data:{ caption:"Sums recorded in O. Bell’s ledger, each marked “rec’d”", headers:["Month","Amount"], rows:[
+      ["May","$40"],["June","$40"],["July","$40"],["August","$40"],["September","$95"],["October","$95"]
+    ]},
+    passage:"Bell’s ledger listed a small sum received every month for over a year. In late August, witnesses agree, Mercer had threatened for the first time to ‘take the whole ugly business to the police.’",
+    src:"Evidence — The Ledger",
+    stem:"Which choice best uses the ledger data to support the claim that Bell’s payments changed right after Mercer’s threat?",
+    choices:[
+      { text:"The monthly sum jumped from $40 in August to $95 in September, immediately after the late-August threat.", correct:true, why:"It ties the specific size and timing of the change to the threat — the sum more than doubled the very month after Mercer threatened to talk." },
+      { text:"Bell recorded a payment in every month from May through October.", trap:"wrong-question", why:"True from the table, but regularity of payments says nothing about a change following the threat, which is what the claim is about." },
+      { text:"The largest recorded sum, $95, appears in October.", trap:"half-truth", why:"October is $95, but the change the claim describes happens in September; citing October alone misses when the jump occurred." },
+      { text:"The payments declined after September, suggesting the threat eased.", trap:"reversal", why:"The payments held at $95, not declined; this contradicts the data." }
+    ],
+    clue:{ title:"Payments Doubled", text:"Bell’s ledger: $40 a month for a year, then $95 the month after Mercer threatened the police. The screws were tightening — both ways." }
+  },
+  {
+    id:"c1-23", skill:"form-structure", difficulty:"hard",
+    passage:"The coroner fixed the death near ten o’clock; the note’s wet ink narrowed it further.",
+    src:"Convention — Verb Tense & Sense",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nBecause the final stroke of ink had not yet dried when the body was found, Mercer ____ writing only moments before he died.",
+    choices:[
+      { text:"had still been", correct:true, why:"The past perfect progressive ‘had still been writing’ correctly places his ongoing action before the past reference point (‘when the body was found’), matching ‘had not yet dried.’" },
+      { text:"is still", trap:"reversal", why:"Present tense ‘is’ clashes with the entirely past narrative and the past perfect ‘had not yet dried.’" },
+      { text:"had still be", trap:"half-truth", why:"‘Had still be’ is ungrammatical; the perfect construction requires ‘been,’ not the base form ‘be.’" },
+      { text:"having still been", trap:"wrong-question", why:"‘Having still been writing’ is a participial phrase, not a finite verb, leaving the main clause without a proper predicate." }
+    ],
+    clue:{ title:"Killed Mid-Sentence", text:"Wet ink means Mercer was still writing moments before death — near 10:00. The note was interrupted by the killer." }
+  },
+  {
+    id:"c1-24", skill:"text-structure", difficulty:"hard",
+    passage:"Halloran read the note a final time. It was not, he saw now, a list of enemies. It was a confession that Mercer had lost his nerve to finish: I have paid to keep one sin quiet for a year, and I can no longer— there the plain names began, the people who already knew, and then the one name that mattered, the name of the man he had been paying, begun and then dragged into a smear.",
+    src:"Case Log — Rereading the Note",
+    stem:"Which choice best describes how the paragraph reframes the note?",
+    choices:[
+      { text:"It recasts the note from a list of the feared into an unfinished confession that points to the person being paid.", correct:true, why:"The paragraph explicitly rejects ‘a list of enemies’ and reinterprets the note as a confession naming ‘the man he had been paying’ — a structural reframing toward the blackmailer." },
+      { text:"It confirms that all three named people conspired against Mercer.", trap:"overstatement", why:"The passage separates ‘the people who already knew’ from ‘the one name that mattered’; it doesn’t allege a conspiracy of all three." },
+      { text:"It reveals that Mercer wrote the note to the police directly.", trap:"red-herring", why:"To whom the note was addressed isn’t the point; the reframing is about what the note is — a confession — not its recipient." },
+      { text:"It shows Mercer forgave the man who had blackmailed him.", trap:"reversal", why:"‘I can no longer—’ signals he was about to expose, not forgive, the blackmailer." }
+    ],
+    clue:{ title:"A Confession, Interrupted", text:"The note is Mercer’s confession: he’d paid for a year to hide a sin and was about to name the blackmailer — when the writing smears into the killer’s name." }
+  },
+  {
+    id:"c1-25", skill:"words-in-context", difficulty:"hard",
+    passage:"The final name was not blotted by accident. Under the lens, the smear ran one way only — dragged left to right by something broad and soft passing across still-wet ink, as a gloved hand might in the instant of snatching the page to read what Mercer had dared to write.",
+    src:"Evidence — The Smear",
+    stem:"As used in the text, “dared” most nearly means:",
+    choices:[
+      { text:"had the nerve to", correct:true, why:"Mercer, long cowed into paying, finally found the courage to write the name — ‘dared’ here means ‘summoned the nerve to.’" },
+      { text:"challenged someone to", trap:"half-truth", why:"‘Dare’ can mean to challenge, but there’s no one being challenged; the sense is Mercer’s own courage to act." },
+      { text:"risked losing", trap:"red-herring", why:"‘Dared’ takes ‘to write’ as its complement; ‘risked losing’ doesn’t fit the grammar or the meaning of finding courage." },
+      { text:"pretended to", trap:"reversal", why:"He genuinely wrote the name; ‘pretended’ contradicts the act the sentence describes." }
+    ],
+    clue:{ title:"A Gloved Hand", text:"The smear was dragged left-to-right by a broad, soft surface across wet ink — a gloved hand snatching the page. The killer read his own name and smeared it." }
+  },
+  {
+    id:"c1-26", skill:"boundaries", difficulty:"hard",
+    passage:"Halloran laid the pieces in a row.",
+    src:"Convention — Series with Internal Commas",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe case rested on three joined facts: a man who could pass through the walls unseen; a ledger that gave him a reason to silence Mercer; ____ door and a smeared confession that fit no one else.",
+    choices:[
+      { text:"and a bolted", correct:true, why:"When series items themselves contain commas or internal structure, semicolons separate the items; the final item is introduced with ‘and.’ ‘…to silence Mercer; and a bolted door…’ completes the semicolon series correctly." },
+      { text:"and, a bolted", trap:"half-truth", why:"The comma after ‘and’ wrongly separates the conjunction from the noun phrase it introduces." },
+      { text:"a bolted", trap:"wrong-question", why:"Omitting ‘and’ before the last item in this three-part series leaves it improperly joined." },
+      { text:"; and a bolted", trap:"reversal", why:"Adding a second semicolon immediately before ‘and’ double-punctuates the break, since the preceding item already ended with one." }
+    ],
+    clue:{ title:"Three Joined Facts", text:"Means (passes through the walls), motive (the ledger), opportunity and method (a bolted door, a smeared confession) — all converging on one man." }
+  },
+  {
+    id:"c1-27", skill:"text-structure", difficulty:"hard",
+    passage:"So it came to this. Three names on a dying man’s page. Two were written plainly — the director, the former partner — because they merely knew. The third was written and then destroyed, because it belonged to the one who could not let it be read: the man Mercer had paid in secret, who alone could cross the counterweight gallery to a bolted room, and who alone had a name worth smearing.",
+    src:"Case Log — The Shape of It",
+    stem:"Which choice best states the deductive conclusion the paragraph is built to deliver?",
+    choices:[
+      { text:"The killer is the blackmailer whose name Mercer smeared — the only suspect with the motive, the secret, and the means to reach the room.", correct:true, why:"The paragraph aligns every strand — secret payments, the destroyed name, and the counterweight access — onto a single person, which is the deduction it is structured to produce." },
+      { text:"The killer must be one of the two plainly named men, since their names appear first.", trap:"reversal", why:"The passage says those two ‘merely knew’; the guilty name is the smeared third, not the plain ones." },
+      { text:"The murder cannot be solved because the third name is destroyed.", trap:"overstatement", why:"The paragraph uses the very fact of the smear as evidence; it argues the case is solvable, not hopeless." },
+      { text:"Mercer’s note was meant to frame his director and former partner.", trap:"red-herring", why:"Nothing suggests a framing scheme; the note is a confession, and the plain names are people who already knew the secret." }
+    ],
+    clue:{ title:"The Only Hand That Fits", text:"The blackmailer, with the secret, the motive, and the sole means to cross into a bolted room, is the killer. One name was smeared by the only hand that needed to." }
   }
 ];
 
@@ -1519,7 +1766,7 @@ function caseSolved(){
 function rankIndex(r){ return ["Master Detective","Senior Investigator","Detective Second Grade","Rookie"].indexOf(r); }
 
 const SOLUTIONS = {
-  case1:"The window above the sink opened only a hand’s width — too narrow for a person, but not for the counterweight line Oscar Bell knew ran behind that wall. He never entered the locked room; he reached it the way only a thirty-year stagehand could, and the wet ink on the note showed Mercer was still writing when the house went dark. Means, opportunity, and the ledger that gave him motive all converge on Bell. (Full evidence chain expands as Act II and III are authored.)"
+  case1:"Oscar Bell killed Julian Mercer. The door was bolted from within and the only window opened a hand’s width onto an undisturbed, dust-filmed sill — so no one entered the ordinary way. But a theater is not a box; it is a machine threaded with counterweight shafts, and in thirty years Bell had learned to move through them. The oiled second key in his locker opened the counterweight gallery directly behind the dressing rooms: a way in that left the door bolted behind him. Motive lived in his ledger — a year of quiet monthly payments that jumped from $40 to $95 the very month Mercer first threatened to go to the police. Mercer’s note settles the rest: not a list of enemies but an interrupted confession. Two names were written plainly — Clay and Fenn — because they merely knew the secret; both had airtight alibis (the booth log, the cancelled fitting). The third name, the blackmailer’s, was begun and then dragged into a smear by a broad, soft surface crossing still-wet ink — a gloved hand snatching the page in the instant of the killing. The wet ink fixed the time near 10:01; Vera’s own notebook, logging the prompt-corner amber cue at that minute, put her the length of the theater away and cleared her. Means, motive, opportunity, and a name worth destroying converge on one man — the one who could cross the walls, the one being paid in secret, the one whose name could not be allowed to dry on the page. Oscar Bell."
 };
 
 /* ============================================================================
