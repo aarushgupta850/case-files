@@ -4,3 +4,7 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# test deps (dev-only; the game itself has none)
+test/node_modules/
+test/package-lock.json

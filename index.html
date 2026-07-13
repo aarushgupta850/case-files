@@ -990,13 +990,16 @@ function rankFor(hits, total){
    ============================================================================ */
 let RUN = null;  // {mode, caseId|skill, order:[qid], idx, results:{qid:{firstTry,solved,usedHint}}, clues:[], startedAt, perLeadMs:{}, examEndsAt?}
 
-function newCaseRun(caseId){
+function newCaseRun(caseId, opts={}){
   const c = CASES[caseId];
+  const examPace = !!opts.examPace;
   RUN = {
     mode:"case", caseId, skill:null,
     order: c.leads.slice(),
     idx: 0, results:{}, clues:[], accuseAttempts:0,
-    watch: SETTINGS.watch, examPace:false, startedAt: Date.now(), perLeadMs:{}, leadStart: Date.now()
+    watch: (opts.watch != null ? opts.watch : SETTINGS.watch) || examPace,
+    examPace, examEndsAt: examPace ? Date.now() + 32*60*1000 : null, examExpired:false,
+    startedAt: Date.now(), perLeadMs:{}, leadStart: Date.now()
   };
   saveRun();
 }
@@ -1131,9 +1134,8 @@ function screenCases(){
     el("div", { class:"btn-row", style:"margin-top:10px" }, [
       el("button", { class:"btn primary", text: (Store.get("run",null)&&Store.get("run",null).caseId==="case1")?"Resume":"Open Case", onclick:()=>{
         const r = Store.get("run",null);
-        if (r && r.caseId==="case1") resumeCase(); else startCase("case1");
-      }}),
-      el("button", { class:"switch btn ghost", html:"<input type='checkbox' id='examtoggle'> Exam Pace (32-min clock)", onclick:(e)=>{ e.stopPropagation(); } })
+        if (r && r.caseId==="case1") resumeCase(); else screenCaseIntro("case1");
+      }})
     ])
   ]);
   w.appendChild(card);
@@ -1516,10 +1518,56 @@ const HINTS = {
 /* ============================================================================
    CASE RUNNER (wires the question card into the story + persistence)
    ============================================================================ */
-function startCase(caseId){
-  newCaseRun(caseId);
+function startCase(caseId, opts={}){
+  SFX.rainStop();
+  newCaseRun(caseId, opts);
   bumpStreakForToday();
   playLead();
+}
+
+/* case-start screen: blurb, suspects, pacing options, rain ambience */
+function screenCaseIntro(caseId){
+  const c = CASES[caseId];
+  SFX.rainStart();
+  const w = el("div", { class:"folder" });
+  if (!motionOff()){
+    const rain = el("div", { class:"rain", "aria-hidden":"true" });
+    for (let i=0;i<22;i++){
+      const drop = el("i");
+      drop.style.left = (Math.random()*100)+"%";
+      drop.style.animationDuration = (0.5+Math.random()*0.6)+"s";
+      drop.style.animationDelay = (Math.random()*2)+"s";
+      rain.appendChild(drop);
+    }
+    w.appendChild(rain);
+  }
+  w.appendChild(el("div",{class:"topbar"},[
+    el("div",{class:"crumbs",text:"PRECINCT 12 / CASE FILE 001"}),
+    el("button",{class:"btn ghost",text:"← Desk",onclick:()=>{ SFX.rainStop(); screenRouter("menu"); }})
+  ]));
+  w.appendChild(el("div",{class:"kicker",text:c.crime}));
+  w.appendChild(el("h1",{text:c.title}));
+  w.appendChild(el("p",{text:c.blurb}));
+  w.appendChild(el("h3",{style:"margin-top:14px",text:"Persons of interest"}));
+  const g = el("div",{class:"board-grid"});
+  c.suspects.forEach(s=> g.appendChild(el("div",{class:"suspect"},[ el("div",{class:"mug",text:s.tag}), el("div",{},[ el("strong",{text:s.name}), el("div",{class:"small muted",text:s.role}) ]) ])));
+  w.appendChild(g);
+
+  // pacing options
+  w.appendChild(el("hr",{class:"divider"}));
+  const watchBox = el("input",{type:"checkbox"}); watchBox.checked = SETTINGS.watch;
+  const examBox = el("input",{type:"checkbox"});
+  w.appendChild(el("div",{class:"field"},[ labelWrap(watchBox,"Detective’s Watch — show a gentle pace hint (~71s/lead)") ]));
+  w.appendChild(el("div",{class:"field"},[ labelWrap(examBox,"Exam Pace — run a visible 32-minute module clock (true test sim)") ]));
+  w.appendChild(el("p",{class:"small muted",text:"Neither ever fails you or cuts a lead off — they only inform your pace, and the end report notes it."}));
+
+  w.appendChild(el("div",{class:"toolbar"},[
+    el("button",{class:"btn primary",text:"Open the case →",onclick:()=>{
+      SFX.rainStop();
+      startCase(caseId, { watch: watchBox.checked, examPace: examBox.checked });
+    }})
+  ]));
+  setScreen(w);
 }
 function resumeCase(){
   loadRun();
@@ -1558,7 +1606,12 @@ function playLead(){
   const top = el("div", { class:"topbar" }, [
     el("div", { class:"crumbs", text: c.title.toUpperCase()+" · ACT "+c.actOf(RUN.idx)+" · LEAD "+(RUN.idx+1)+"/"+RUN.order.length+" · "+q.skillLabel }),
   ]);
-  const right = el("div", { style:"display:flex;gap:8px;align-items:center" });
+  const right = el("div", { style:"display:flex;gap:8px;align-items:center;flex-wrap:wrap" });
+  if (RUN.examPace){
+    const exam = el("span", { class:"watch", title:"Exam module clock (32:00)" }, [ el("span",{class:"mono",text:"32:00"}) ]);
+    right.appendChild(exam);
+    RUN._examNode = exam;
+  }
   if (RUN.watch){
     const watch = el("span", { class:"watch", title:"Detective’s Watch" }, [ el("span",{class:"pip"}), el("span",{class:"mono",text:"on pace"}) ]);
     right.appendChild(watch);
@@ -1584,20 +1637,36 @@ function playLead(){
   CARD_KEY = card._keyHandler;
   document.addEventListener("keydown", CARD_KEY);
 
-  // watch ticker
-  if (RUN.watch) startWatchTicker();
+  // pace ticker (Detective's Watch and/or Exam Pace)
+  if (RUN.watch || RUN.examPace) startWatchTicker();
 }
 
 let watchTimer = null;
 function startWatchTicker(){
   stopWatchTicker();
-  watchTimer = setInterval(()=>{
-    if (!RUN || !RUN._watchNode) return;
-    const secs = (Date.now()-RUN.leadStart)/1000;
-    const late = secs > 90;
-    RUN._watchNode.classList.toggle("late", late);
-    $(".mono", RUN._watchNode).textContent = late ? Math.round(secs)+"s" : "on pace";
-  }, 1000);
+  const tick = ()=>{
+    if (!RUN) return;
+    if (RUN._watchNode){
+      const secs = (Date.now()-RUN.leadStart)/1000;
+      const late = secs > 90;
+      RUN._watchNode.classList.toggle("late", late);
+      const m = $(".mono", RUN._watchNode); if (m) m.textContent = late ? Math.round(secs)+"s" : "on pace";
+    }
+    if (RUN._examNode && RUN.examEndsAt){
+      const rem = RUN.examEndsAt - Date.now();
+      const m = $(".mono", RUN._examNode);
+      if (rem <= 0){
+        RUN.examExpired = true;
+        RUN._examNode.classList.add("late");
+        if (m) m.textContent = "OVER TIME";
+      } else {
+        const s = Math.floor(rem/1000);
+        if (m) m.textContent = Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+      }
+    }
+  };
+  tick();
+  watchTimer = setInterval(tick, 1000);
 }
 function stopWatchTicker(){ if (watchTimer){ clearInterval(watchTimer); watchTimer=null; } }
 
@@ -1625,8 +1694,8 @@ function onLeadSolved(q, result){
   CAREER.firstTryTotal++;
   if (RUN.results[q.id].firstTry) CAREER.firstTryHits++;
   recordAnswer(q, RUN.results[q.id].firstTry, true);
-  // if this closes a cold case
-  if (COLD[q.id]){ delete COLD[q.id]; CAREER.coldClosed++; }
+  // A first-try miss stays in Cold Cases until closed on a reopen (see startColdReopen);
+  // getting it right on the immediate retry does NOT close it.
   saveProgress();
 
   // show advance
@@ -1729,10 +1798,13 @@ function wrongAccusationText(c, s){
 
 function caseSolved(){
   const c = CASES[RUN.caseId];
-  // rank
+  stopWatchTicker();
   const total = RUN.order.length;
   const firstTryHits = Object.values(RUN.results).filter(r=>r.firstTry).length;
   const rank = rankFor(firstTryHits, total);
+  // snapshot run data BEFORE clearing, for the report
+  const snap = { order: RUN.order.slice(), results: Object.assign({}, RUN.results), perLeadMs: Object.assign({}, RUN.perLeadMs),
+                 watch: RUN.watch, examPace: RUN.examPace, examExpired: RUN.examExpired, attempts: RUN.accuseAttempts };
   // persist meta
   const meta = CASE_META[c.id] || { attempts:0 };
   meta.solved = true;
@@ -1740,7 +1812,6 @@ function caseSolved(){
   const better = !meta.bestRank || rankIndex(rank) < rankIndex(meta.bestRank);
   if (better) meta.bestRank = rank;
   CASE_META[c.id] = meta;
-  // session sparkline point
   CAREER.sessions.push(pct(firstTryHits, total));
   if (CAREER.sessions.length > 10) CAREER.sessions = CAREER.sessions.slice(-10);
   persistAll();
@@ -1751,13 +1822,39 @@ function caseSolved(){
   w.appendChild(el("p",{html:"<strong>The solution.</strong> "+SOLUTIONS[c.id]}));
   w.appendChild(el("hr",{class:"divider"}));
   w.appendChild(el("h3",{text:"End-of-case report"}));
-  w.appendChild(el("p",{html:"First-try: <strong>"+firstTryHits+"/"+total+"</strong> · Rank: <span class='rank-badge'>"+rank+"</span>"+(better?" (new best!)":"")}));
-  // per-skill for this case
+  w.appendChild(el("p",{html:"First-try: <strong>"+firstTryHits+"/"+total+"</strong> · Rank: <span class='rank-badge'>"+rank+"</span>"+(better?" — new best!":"")+(snap.attempts?(" · accusation attempts: "+(snap.attempts)):"")}));
+
+  // per-skill accuracy for THIS case
   const bySkill = {};
-  RUN && null;
+  snap.order.forEach(qid=>{
+    const q = BANK[qid]; if (!q) return;
+    const s = bySkill[q.skill] || (bySkill[q.skill] = { first:0, total:0 });
+    s.total++; if (snap.results[qid] && snap.results[qid].firstTry) s.first++;
+  });
+  const bars = el("div",{class:"bars"});
+  bars.appendChild(el("h3",{text:"By skill (first-try)"}));
+  Object.keys(bySkill).forEach(k=>{
+    const s = bySkill[k]; const rate = pct(s.first, s.total);
+    bars.appendChild(el("div",{class:"bar-row"},[
+      el("div",{text:SKILLS[k].label}),
+      el("div",{class:"bar-track"},[ el("div",{class:"bar-fill",style:"width:"+rate+"%"}) ]),
+      el("div",{class:"mono",text:s.first+"/"+s.total})
+    ]));
+  });
+  w.appendChild(bars);
+
+  // pace stats when the Watch (or Exam Pace) was on
+  if (snap.watch || snap.examPace){
+    const times = snap.order.map(qid=>snap.perLeadMs[qid]||0).filter(Boolean);
+    const avg = times.length ? times.reduce((a,b)=>a+b,0)/times.length/1000 : 0;
+    const slow = snap.order.filter(qid=>(snap.perLeadMs[qid]||0) > 120000).length;
+    w.appendChild(el("hr",{class:"divider"}));
+    w.appendChild(el("p",{html:"⏱ Average <strong>"+avg.toFixed(0)+"s</strong> per lead"+(slow?(" · <span class='oxblood'>"+slow+" lead"+(slow>1?"s":"")+" over 2 minutes</span>"):" · none over 2 minutes")+(snap.examPace?("<br>Exam module: <strong>"+(snap.examExpired?"over time":"finished within 32:00")+"</strong>"):"")}));
+  }
+
   w.appendChild(el("div",{class:"toolbar"},[
     el("button",{class:"btn primary",text:"Back to the desk",onclick:()=>screenRouter("menu")}),
-    el("button",{class:"btn ghost",text:"Replay for the record",onclick:()=>startCase(c.id)})
+    el("button",{class:"btn ghost",text:"Replay for the record",onclick:()=>screenCaseIntro(c.id)})
   ]));
   const wk = weakestSkill();
   if (wk) w.appendChild(el("p",{class:"muted",style:"margin-top:10px",html:"Weakest skill right now: <strong>"+SKILLS[wk].label+"</strong> — try Focus Mode."}));
@@ -1797,7 +1894,7 @@ function playFocusLead(){
       CAREER.leadsCracked++; CAREER.firstTryTotal++;
       if (RUN.results[q.id].firstTry) CAREER.firstTryHits++;
       recordAnswer(q, RUN.results[q.id].firstTry, true);
-      if (COLD[q.id]){ delete COLD[q.id]; CAREER.coldClosed++; }
+      // cold cases close only on a reopen, not on the same-lead retry
       persistAll(); saveRun();
       const cont = el("div",{class:"toolbar"},[ el("button",{class:"btn primary",text:(RUN.idx+1<RUN.order.length?"Next →":"Focus report →"),onclick:()=>{ RUN.idx++; saveRun(); playFocusLead(); }}) ]);
       card.appendChild(cont);

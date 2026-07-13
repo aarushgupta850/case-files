@@ -1,0 +1,12 @@
+{
+  "name": "case-files-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Headless acceptance tests for Case Files (structural QA, answer-distribution, and jsdom integration).",
+  "scripts": {
+    "test": "node content.js && node integration.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}
