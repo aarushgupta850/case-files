@@ -73,15 +73,15 @@ check("Advanced to lead 2", /LEAD 2\/27/.test(txt()));
 
 for (const k of ["A","B","C","D"]){ doc.dispatchEvent(new win.KeyboardEvent("keydown",{key:k,bubbles:true})); if (/LEAD CRACKED/.test(txt())) break; }
 check("Keyboard A-D answers a lead", /LEAD CRACKED/.test(txt()));
-let nb2 = qa("button").find(b=>/Next lead|accusation/.test(b.textContent)); if (nb2) click(nb2);
+let nb2 = qa("button").find(b=>/Next lead →|To the accusation →/.test(b.textContent)); if (nb2) click(nb2);
 
 let sawWrongTrap=false;
-for (let a=0; a<12 && !sawWrongTrap && !/Name the killer/.test(txt()); a++){
+for (let a=0; a<12 && !sawWrongTrap && !/Name the (killer|forger)/.test(txt()); a++){
   const first = qa(".choice")[0]; if (!first) break;
   click(first);
   if (first.classList.contains("selected-wrong")) sawWrongTrap = /✗/.test(txt()) && /(Overstatement|Half-Truth|Red Herring|Wrong Question|Reversal)/.test(txt());
   for (const ch of qa(".choice")){ click(ch); if (ch.classList.contains("selected-right")) break; }
-  const nb = qa("button").find(b=>/Next lead|accusation/.test(b.textContent)); if (nb) click(nb);
+  const nb = qa("button").find(b=>/Next lead →|To the accusation →/.test(b.textContent)); if (nb) click(nb);
 }
 check("Wrong answer names a trap (per-distractor feedback)", sawWrongTrap);
 
@@ -118,11 +118,11 @@ boxes[1].checked = true;
 click(qa("button").find(b=>/Open the case/.test(b.textContent)));
 check("Exam Pace clock shows on lead", /\d+:\d\d/.test(txt()));
 
-const accuse = /Name the killer/;
+const accuse = /Name the (killer|forger)/;
 let g=0; while(!accuse.test(txt()) && g<40){ g++;
   let solved=false; for (const ch of qa(".choice")){ click(ch); if (ch.classList.contains("selected-right")){ solved=true; break; } }
   if (!solved) break;
-  const nb = qa("button").find(b=>/Next lead|accusation/.test(b.textContent)); if (nb) click(nb); else break;
+  const nb = qa("button").find(b=>/Next lead →|To the accusation →/.test(b.textContent)); if (nb) click(nb); else break;
 }
 check("All 27 leads solvable to the accusation", accuse.test(txt()), "leads:"+g);
 click(qa(".suspect.pick").find(s=>/Vera Lindqvist/.test(s.textContent)));
@@ -136,5 +136,24 @@ check("Correct accusation closes the case", /CASE CLOSED/.test(txt()) && /Oscar 
 check("Report shows per-skill breakdown", /By skill/.test(txt()));
 check("Report shows pace stats (Exam Pace on)", /per lead/.test(txt()));
 check("Case marked solved in storage", (JSON.parse(win.localStorage.getItem("casefiles.v1.caseMeta")||"{}").case1||{}).solved===true);
+
+// ---------- Case 2 is a complete, different, solvable case ----------
+win.screenCaseIntro("case2");
+check("Case 2 intro loads (art forgery)", /Cartographer|forgery|Thornfield/.test(txt()));
+click(qa("button").find(b=>/Open the case/.test(b.textContent)));
+check("Case 2 starts on lead 1", /LEAD 1\/27/.test(txt()));
+let g2=0; while(!accuse.test(txt()) && g2<40){ g2++;
+  let solved=false; for (const ch of qa(".choice")){ click(ch); if (ch.classList.contains("selected-right")){ solved=true; break; } }
+  if (!solved) break;
+  const nb = qa("button").find(b=>/Next lead →|To the accusation →/.test(b.textContent)); if (nb) click(nb); else break;
+}
+check("Case 2: all 27 leads solvable to accusation", accuse.test(txt()), "leads:"+g2);
+click(qa(".suspect.pick").find(s=>/Hugo Brandt/.test(s.textContent)));   // false-trail suspect
+click(Array.from(doc.querySelectorAll("button")).find(b=>/Yes — charge/.test(b.textContent)));
+check("Case 2: wrong charge (dealer) dismissed with reasoning", /won’t hold|CHARGE DISMISSED/.test(app().textContent) && /Brandt|provenance/.test(app().textContent));
+click(qa("button").find(b=>/Back to the evidence board/.test(b.textContent)));
+click(qa(".suspect.pick").find(s=>/Lena Sorokin/.test(s.textContent)));   // the forger
+click(Array.from(doc.querySelectorAll("button")).find(b=>/Yes — charge/.test(b.textContent)));
+check("Case 2: correct charge (conservator) solves it", /CASE CLOSED/.test(txt()) && /Sorokin/.test(txt()));
 
 check("No uncaught runtime errors", errors.length===0, errors.slice(0,3).join(" | "));

@@ -870,6 +870,381 @@ const CASE1_QUESTIONS = [
   }
 ];
 
+/* Case 2 — "The Cartographer": an art-forgery ring at the Thornfield Gallery.
+   No body — a masterwork. The lost painting "The Cartographer," attributed to the
+   old master Aldous Verrocht (d. 1690), has resurfaced and goes to auction in a week.
+   Someone in the gallery forged it. Detective: Inspector Halloran; desk: Sergeant Pike. */
+const CASE2_QUESTIONS = [
+  /* ---- ACT I (leads 1–9) ---- */
+  {
+    id:"c2-1", skill:"words-in-context", difficulty:"easy",
+    passage:"They had hung it alone on the long wall, as if the other paintings might crowd it. “The Cartographer” drew the eye the moment one entered: a mapmaker bent over his instruments, the candlelight so convincingly rendered that visitors lowered their voices. For three centuries the picture had been thought lost. Now it had come home, and the Thornfield Gallery could speak of nothing else.",
+    src:"Case Log — The Prize",
+    stem:"As used in the text, “convincingly” most nearly means:",
+    choices:[
+      { text:"believably", correct:true, why:"The candlelight is rendered so as to seem real — ‘convincingly’ here means in a way that persuades the eye it is genuine light." },
+      { text:"forcefully", trap:"half-truth", why:"‘Convincing’ can imply force in argument, but the sentence is about the paint looking real, not overpowering the viewer." },
+      { text:"decoratively", trap:"red-herring", why:"The point is realism, not ornament; ‘decoratively’ misses the sense of persuasive likeness." },
+      { text:"honestly", trap:"reversal", why:"Given the picture is a forgery, ‘honestly’ is an ironic opposite; ‘convincingly’ describes appearance, not truthfulness." }
+    ],
+    clue:{ title:"The Painting", text:"“The Cartographer,” attributed to Aldous Verrocht (d. 1690), thought lost for 300 years, now at Thornfield and bound for auction." }
+  },
+  {
+    id:"c2-2", skill:"boundaries", difficulty:"easy",
+    passage:"Inspector Halloran had never worked an art crime before, and the gallery’s hush made him feel as though he were disturbing a church.",
+    src:"Convention — Coordinating Clauses",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe auction was set for the following Friday, ____ every seat had already been promised to a collector.",
+    choices:[
+      { text:"and", correct:true, why:"Two independent clauses joined by a comma need a coordinating conjunction; ‘and’ links the scheduling and the demand without asserting a false relationship." },
+      { text:"so", trap:"half-truth", why:"‘So’ implies the auction date caused the seats to sell out; the text presents both as facts, not cause and effect." },
+      { text:"and yet", trap:"reversal", why:"‘And yet’ signals contrast, but selling out is consistent with a hotly anticipated auction, not opposed to it." },
+      { text:"or", trap:"wrong-question", why:"‘Or’ offers an alternative between the clauses, which makes no sense for two things that are both true." }
+    ],
+    clue:{ title:"The Stakes", text:"Auction in a week; every seat spoken for. Thornfield’s fortunes ride on the sale." }
+  },
+  {
+    id:"c2-3", skill:"text-structure", difficulty:"easy",
+    passage:"The dealer Hugo Brandt told the story often and always the same way: a crumbling manor, an heir who did not know what he had, a canvas black with old varnish in an attic. Brandt had bought it for the price of a good dinner, he liked to say, and only later dared to hope what it might be. He told the story so smoothly that Halloran found himself wondering how many times it had been rehearsed.",
+    src:"Interview — The Dealer",
+    stem:"What is the main rhetorical effect of the final sentence?",
+    choices:[
+      { text:"It casts doubt on Brandt’s account by noting how practiced the telling seems.", correct:true, why:"‘So smoothly… how many times it had been rehearsed’ turns the polish of the story into a reason for suspicion — the sentence’s function is to undercut it." },
+      { text:"It praises Brandt’s skill as an engaging storyteller.", trap:"reversal", why:"The smoothness is treated as suspicious, not admirable; reading it as praise inverts the tone." },
+      { text:"It explains how paintings are typically discovered in attics.", trap:"red-herring", why:"The discovery details are the content of the story; the sentence’s job is to question that story, not to generalize about attic finds." },
+      { text:"It establishes the exact price Brandt paid for the canvas.", trap:"wrong-question", why:"The price is incidental color; the sentence is about Halloran’s doubt, not the sum." }
+    ],
+    clue:{ title:"Suspect: Hugo Brandt", text:"Dealer. ‘Discovered’ the painting in an attic; the provenance rests on his oft-rehearsed story." }
+  },
+  {
+    id:"c2-4", skill:"form-structure", difficulty:"easy",
+    passage:"Everything turned on authentication. In this trade a certificate of expert approval was worth more than any single brushstroke, and one credible whisper of doubt could empty a saleroom in an afternoon.",
+    src:"Convention — Subject-Verb Agreement",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nA painting whose origins cannot be proven ____ worth little, however beautiful it may be to the eye.",
+    choices:[
+      { text:"is", correct:true, why:"The singular subject ‘A painting’ takes the singular verb ‘is’; the clause ‘whose origins cannot be proven’ doesn’t change the number." },
+      { text:"are", trap:"half-truth", why:"‘Are’ agrees with the nearer plural ‘origins,’ not the true singular subject ‘A painting’ — the classic agreement trap." },
+      { text:"were", trap:"wrong-question", why:"‘Were’ shifts to past tense in a present-tense general statement and is plural besides." },
+      { text:"have been", trap:"reversal", why:"‘Have been’ is plural and perfect, disagreeing with the singular subject and the sentence’s present sense." }
+    ],
+    clue:{ title:"The Rule of the Trade", text:"No provenance, no value. A masterpiece unproven is just a pretty object — or a fraud." }
+  },
+  {
+    id:"c2-5", skill:"words-in-context", difficulty:"easy",
+    passage:"Dr. Odette Rousseau had authenticated the painting, and she did not hedge. “I have given forty years to Verrocht,” she said. “I know his hand as I know my own signature. The under-modeling, the way the light pools — this is his. I would stake my name on it.” She had, in fact, staked exactly that: her certificate hung beside the canvas.",
+    src:"Interview — The Authenticator",
+    stem:"As used in the text, “hedge” most nearly means:",
+    choices:[
+      { text:"qualify her claim", correct:true, why:"‘She did not hedge’ contrasts with her flat certainty; to hedge is to soften or add reservations, which she pointedly refuses to do." },
+      { text:"enclose a boundary", trap:"red-herring", why:"The literal ‘hedge’ (a row of shrubs) has nothing to do with her confident assertion; out of scope." },
+      { text:"place a bet", trap:"half-truth", why:"She does ‘stake’ her name, but ‘hedge’ here means to hold back, not to wager; the wager idea appears separately in ‘stake.’" },
+      { text:"exaggerate wildly", trap:"reversal", why:"To hedge is to under-commit, the opposite of exaggerating; this reverses the meaning." }
+    ],
+    clue:{ title:"Suspect: Dr. Odette Rousseau", text:"Chief authenticator, 40 years on Verrocht. Certified the painting without reservation and hung her name beside it." }
+  },
+  {
+    id:"c2-6", skill:"central-ideas", difficulty:"easy",
+    passage:"Not everyone bowed to Rousseau’s certainty. Anselm Roy, a scholar who had spent his career on the pigments of Verrocht’s age, wrote a single cold paragraph in a journal: the surface, he said, was ‘too fluent, too sure,’ lacking the small hesitations of a period hand. He named no forger and offered no proof. But he ended by refusing, in writing, to call the picture genuine.",
+    src:"Case Log — The Skeptic",
+    stem:"Which choice best states the main idea of the text?",
+    choices:[
+      { text:"A lone expert publicly withholds his endorsement, resting his doubt on the painting’s surface rather than on any accusation.", correct:true, why:"The paragraph centers on Roy’s refusal to authenticate and grounds it in a technical read of the surface, while stressing he names no culprit — that is its through-line." },
+      { text:"Anselm Roy accuses Hugo Brandt of forging the painting.", trap:"overstatement", why:"The text explicitly says Roy ‘named no forger’; the choice invents an accusation the passage denies." },
+      { text:"Roy and Rousseau are personal rivals with a long history.", trap:"red-herring", why:"No personal rivalry is mentioned; the disagreement is about the painting, not a feud." },
+      { text:"The journal refused to publish Roy’s doubts about the work.", trap:"reversal", why:"His paragraph appears in the journal; the passage shows it published, not suppressed." }
+    ],
+    clue:{ title:"Suspect: Anselm Roy", text:"Pigment scholar. Publicly refuses to call the painting genuine — the surface is ‘too fluent’ — but accuses no one." }
+  },
+  {
+    id:"c2-7", skill:"transitions", difficulty:"medium",
+    passage:"Before any sale, the canvas had to be cleaned. That work fell to Lena Sorokin, the gallery’s conservator, who spent six weeks alone with the painting in her sealed studio, lifting three centuries of grime from its surface. She was, by every account, the finest restorer the gallery had ever employed. ____ she was also the one person who had been allowed to touch the picture unobserved.",
+    src:"Case Log — The Conservator",
+    stem:"Which choice completes the text with the most logical transition?",
+    choices:[
+      { text:"But", correct:true, why:"Her excellence would allay suspicion; the sentence pivots to the troubling fact that she alone had unobserved access. ‘But’ marks that turn." },
+      { text:"Therefore", trap:"reversal", why:"‘Therefore’ would make the access follow from her skill as a natural consequence; instead the clause introduces a contrasting, suspicious fact." },
+      { text:"For example", trap:"wrong-question", why:"The unobserved access isn’t an example of her being the finest restorer; it’s a separate, contrasting point." },
+      { text:"Similarly", trap:"red-herring", why:"‘Similarly’ signals likeness between two comparable ideas, but skill and secret access aren’t parallel here." }
+    ],
+    clue:{ title:"Suspect: Lena Sorokin", text:"Conservator. Spent six weeks alone with the canvas in a sealed studio — the one person to handle it unobserved." }
+  },
+  {
+    id:"c2-8", skill:"words-in-context", difficulty:"medium",
+    passage:"Percival Thornfield, who owned the gallery, received Halloran in an office where the good furniture had begun quietly to disappear. The auction, he admitted, was not merely a triumph but a reprieve; a season of poor sales had left the house perilously thin. He spoke of the painting’s buyers with a hunger he could not entirely mask.",
+    src:"Interview — The Owner",
+    stem:"As used in the text, “reprieve” most nearly means:",
+    choices:[
+      { text:"a rescue from ruin", correct:true, why:"With the gallery ‘perilously thin’ and furniture vanishing, the sale would relieve financial doom — a ‘reprieve’ is a reprieve from that threatened collapse." },
+      { text:"a brief celebration", trap:"half-truth", why:"It is a ‘triumph’ too, but ‘reprieve’ specifically names relief from danger, not the festivity of the win." },
+      { text:"a legal pardon", trap:"red-herring", why:"‘Reprieve’ can mean a stay of punishment, but no crime or sentence of Thornfield’s is at issue here; the sense is financial rescue." },
+      { text:"a postponement", trap:"half-truth", why:"A reprieve can be a delay, but the text frames the sale as deliverance from ruin, not a mere putting-off." }
+    ],
+    clue:{ title:"Suspect: Percival Thornfield", text:"Gallery owner, quietly near bankruptcy. The auction is his rescue; he can’t hide how badly he needs the sale." }
+  },
+  {
+    id:"c2-9", skill:"boundaries", difficulty:"medium",
+    passage:"The case began, as several do, with an anonymous tip.",
+    src:"Convention — Punctuating an Appositive",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe note to the precinct made a single flat claim ____ the painting the whole city admired was a lie.",
+    choices:[
+      { text:"—", correct:true, why:"A dash can introduce an appositive that renames and specifies ‘a single flat claim,’ and it correctly sets off the emphatic restatement that follows." },
+      { text:",", trap:"half-truth", why:"A comma is too weak to introduce this appositive restatement cleanly; it reads as a run-on into the claim." },
+      { text:";", trap:"wrong-question", why:"A semicolon requires an independent clause on both sides; ‘the painting… was a lie’ is a clause, but the first part ‘made a single flat claim’ needs the appositive introduced, not separated as a coordinate clause." },
+      { text:"’", trap:"red-herring", why:"An apostrophe marks possession or contraction and has no business joining these ideas." }
+    ],
+    clue:{ title:"The Tip", text:"An anonymous note to Precinct 12: ‘The Cartographer is a lie.’ Someone inside wants the truth out." }
+  },
+
+  /* ---- ACT II (leads 10–19): the false trail runs through the paperwork ---- */
+  {
+    id:"c2-10", skill:"words-in-context", difficulty:"medium",
+    passage:"Halloran began where doubt is cheapest: the paper. Brandt’s provenance was a chain of owners stretching back two centuries, each link a letter or receipt. Most were mundane. But one transfer, dated 1901, rested on a single sheet whose story no archive could corroborate — a link that dangled where the others held.",
+    src:"Case Log — The Paper Chain",
+    stem:"As used in the text, “corroborate” most nearly means:",
+    choices:[
+      { text:"confirm", correct:true, why:"‘No archive could corroborate’ the 1901 sheet means no record could confirm it; the other links are backed by evidence, this one isn’t." },
+      { text:"contradict", trap:"reversal", why:"To corroborate is to support, not to oppose; ‘contradict’ is the opposite." },
+      { text:"complicate", trap:"red-herring", why:"The issue is lack of confirmation, not added complication; out of scope." },
+      { text:"copy", trap:"half-truth", why:"‘Corroborate’ sounds a little like ‘collaborate/copy,’ but it means to verify with independent support, not to duplicate." }
+    ],
+    clue:{ title:"The Weak Link", text:"Brandt’s provenance holds everywhere but one place: an 1901 transfer no archive can confirm." }
+  },
+  {
+    id:"c2-11", skill:"boundaries", difficulty:"medium",
+    passage:"Halloran spread the 1901 letter on the table under a strong lamp.",
+    src:"Convention — Nonrestrictive Clause",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe letter, ____ was said to record the sale to a Viennese banker, bore no seal and named no witness.",
+    choices:[
+      { text:"which", correct:true, why:"A nonrestrictive clause adding information about the already-specified ‘The letter’ is introduced by ‘which’ and set off by commas — as here." },
+      { text:"that", trap:"half-truth", why:"‘That’ introduces restrictive clauses without commas; with the commas already present, the nonrestrictive ‘which’ is required." },
+      { text:"who", trap:"wrong-question", why:"‘Who’ refers to people, but the antecedent is ‘The letter,’ a thing." },
+      { text:"what", trap:"red-herring", why:"‘What’ cannot introduce a relative clause modifying ‘letter’; it has no antecedent to attach to." }
+    ],
+    clue:{ title:"An Unsigned Sheet", text:"The 1901 letter has no seal and names no witness — exactly what a forger of paper might leave out." }
+  },
+  {
+    id:"c2-12", skill:"text-structure", difficulty:"medium",
+    passage:"Read as a whole, the provenance had a curious shape. For decades at a time it offered receipts, tax records, a mention in a will — the ordinary debris of ownership. Then, at 1901, all of that fell away, and the chain narrowed to one unverifiable page, before widening again into documentation on the far side. The gap sat in the middle like a single rotten plank in a sound floor.",
+    src:"Case Log — The Shape of the Chain",
+    stem:"Which choice best describes how the paragraph is organized to make its point?",
+    choices:[
+      { text:"It contrasts the well-documented stretches with the lone unverifiable link to isolate where the chain is weakest.", correct:true, why:"The paragraph frames abundant records on either side against the single thin 1901 page — a contrast built to spotlight the one vulnerable point." },
+      { text:"It lists the owners of the painting in chronological order.", trap:"half-truth", why:"There is chronology, but the organizing move is the contrast around the gap, not a mere roster of owners." },
+      { text:"It argues that all old provenance documents are unreliable.", trap:"overstatement", why:"The passage treats most of the chain as sound (‘a sound floor’); it faults one plank, not the whole." },
+      { text:"It explains the legal procedure for recording an art sale.", trap:"red-herring", why:"No procedure is described; the paragraph is about where this particular chain is weak." }
+    ],
+    clue:{ title:"One Rotten Plank", text:"Documentation is thick on both sides of 1901 and paper-thin at it — the whole doubt rests on that single year." }
+  },
+  {
+    id:"c2-13", skill:"command-evidence", difficulty:"medium",
+    data:{ caption:"Provenance links for “The Cartographer” and their supporting records", headers:["Year","Owner named","Independent record?"], rows:[
+      ["1774","Estate of J. Fell","Yes — probate inventory"],
+      ["1836","Countess di Sarno","Yes — tax ledger"],
+      ["1901","‘a Viennese banker’","No — none found"],
+      ["1958","Marsh & Co.","Yes — sale catalogue"]
+    ]},
+    passage:"Halloran wanted the weak point named precisely, not felt.",
+    src:"Evidence — Provenance Table",
+    stem:"Which choice best uses the table to support the claim that exactly one link in the chain lacks outside confirmation?",
+    choices:[
+      { text:"The 1901 transfer to ‘a Viennese banker’ is the only entry with no independent record, while 1774, 1836, and 1958 each cite one.", correct:true, why:"It identifies the single unsupported row and contrasts it with the three that carry corroborating records — precisely the claim." },
+      { text:"The 1774 estate sale is supported only by a probate inventory.", trap:"wrong-question", why:"True, but a probate inventory IS independent support; citing it does nothing to show which link is unconfirmed." },
+      { text:"All four links name a specific owner, so the provenance is complete.", trap:"half-truth", why:"Naming an owner isn’t the same as corroboration; the 1901 owner is named yet unverified, so completeness doesn’t follow." },
+      { text:"The 1958 sale catalogue is the most recent record in the chain.", trap:"red-herring", why:"Recency is beside the point; the claim concerns which link lacks confirmation, not which is newest." }
+    ],
+    clue:{ title:"Named, Not Proven", text:"Table: 1774, 1836, 1958 each have an independent record. Only 1901 has none. The gap is exact." }
+  },
+  {
+    id:"c2-14", skill:"words-in-context", difficulty:"medium",
+    passage:"Confronted with the gap, Brandt did not flinch. “You think I painted that letter?” he said. “Test it. Test the paper, test the ink, test the fold-marks. I have nothing to fear from a laboratory — which is more than the doubters can say.” His confidence was not the bluster of a cornered man; it was oddly, specifically inviting.",
+    src:"Interview — Brandt Responds",
+    stem:"As used in the text, “inviting” most nearly means:",
+    choices:[
+      { text:"welcoming scrutiny", correct:true, why:"Brandt urges them to ‘test it,’ and his confidence actively encourages examination — ‘inviting’ here means openly welcoming the lab’s inspection." },
+      { text:"attractive in appearance", trap:"half-truth", why:"‘Inviting’ can mean appealing, but the context is his eagerness to be tested, not how pleasant he looks." },
+      { text:"issuing a social invitation", trap:"red-herring", why:"No party or event is offered; the sense is figurative encouragement of scrutiny." },
+      { text:"reluctantly allowing", trap:"reversal", why:"He is eager, not reluctant; ‘reluctantly allowing’ reverses his stance." }
+    ],
+    clue:{ title:"Brandt Dares the Lab", text:"Brandt demands they test the paper and ink — the confidence of a man who knows the documents are real." }
+  },
+  {
+    id:"c2-15", skill:"text-structure", difficulty:"medium",
+    passage:"The laboratory took the 1901 letter apart. The paper was rag, not wood-pulp, its fibers consistent with a mill that closed in 1912. The ink was iron-gall, aged and biting into the sheet exactly as a century of chemistry demands. Whatever else was wrong with this case, the report concluded, the document itself was genuinely old. The forger, if there was one, had not been working in paper.",
+    src:"Evidence — The Lab Report",
+    stem:"What is the primary purpose of the report’s final two sentences within the investigation?",
+    choices:[
+      { text:"To overturn the paper-forgery theory and redirect suspicion toward the painting itself.", correct:true, why:"By declaring the document authentically old and noting the forger ‘had not been working in paper,’ the report breaks the false trail and points elsewhere — the canvas. This is the twist." },
+      { text:"To confirm that Hugo Brandt forged the provenance letter.", trap:"reversal", why:"The report clears the letter as genuinely old, the opposite of confirming Brandt forged it." },
+      { text:"To describe the manufacturing history of rag paper.", trap:"red-herring", why:"The paper facts serve the conclusion; the purpose of the closing sentences is to redirect the case, not to teach paper history." },
+      { text:"To recommend closing the investigation for lack of a crime.", trap:"overstatement", why:"It says ‘if there was’ a forger, they worked elsewhere — it relocates the crime, not dismisses it." }
+    ],
+    clue:{ title:"TWIST — The Papers Are Real", text:"Lab: the 1901 letter is genuinely old — rag paper, aged iron-gall ink. The forgery isn’t in the paper. It’s in the paint." }
+  },
+  {
+    id:"c2-16", skill:"form-structure", difficulty:"medium",
+    passage:"The logic turned over cleanly in Halloran’s mind.",
+    src:"Convention — Pronoun-Antecedent Agreement",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nIf the documents were authentic, then each described a real painting that had once existed — and ____ genuineness said nothing about the canvas now hanging on the wall.",
+    choices:[
+      { text:"their", correct:true, why:"The antecedent is the plural ‘documents’; the possessive ‘their’ agrees in number with what genuineness belongs to." },
+      { text:"its", trap:"half-truth", why:"‘Its’ is singular and would need a singular antecedent; the genuineness belongs to the plural ‘documents.’" },
+      { text:"there", trap:"red-herring", why:"‘There’ is an adverb/expletive, not a possessive; it can’t show possession of ‘genuineness.’" },
+      { text:"they’re", trap:"wrong-question", why:"‘They’re’ means ‘they are’ and cannot function as the possessive the sentence requires." }
+    ],
+    clue:{ title:"A Real Painting — Somewhere", text:"If the papers are genuine, they describe a real Cartographer that once existed. Which means this canvas may be a substitute." }
+  },
+  {
+    id:"c2-17", skill:"cross-text", difficulty:"medium",
+    passage:"Two experts, two verdicts. Rousseau had authenticated the painting on connoisseurship — the hand, the modeling, the pooling light. Roy had refused it on the same surface she praised, calling it ‘too fluent.’ Neither had spoken a word about provenance; their entire quarrel lived on the canvas, in the paint.",
+    src:"Evidence — The Experts Compared",
+    stem:"Based on the text, how do Rousseau’s and Roy’s positions most precisely relate?",
+    choices:[
+      { text:"They reach opposite conclusions from the same evidence — the painting’s surface — not from any dispute over its paperwork.", correct:true, why:"Both judge the canvas itself and ignore provenance; they simply read the surface in contrary ways. The passage stresses that shared basis and opposite verdicts." },
+      { text:"They disagree because Rousseau trusts the provenance and Roy does not.", trap:"red-herring", why:"The text says neither spoke about provenance; the quarrel is purely about the paint, so this misattributes the disagreement." },
+      { text:"They actually agree that the painting is genuine.", trap:"reversal", why:"Roy refuses to call it genuine; they do not agree." },
+      { text:"Roy praises the very fluency that Rousseau finds suspicious.", trap:"half-truth", why:"It reverses who says what: Rousseau praises the surface; Roy finds its fluency suspicious." }
+    ],
+    clue:{ title:"The Fight Is on the Canvas", text:"Both experts judged the paint, not the papers. If they’re arguing about the surface, that’s where the answer is." }
+  },
+  {
+    id:"c2-18", skill:"transitions", difficulty:"medium",
+    passage:"So the investigation changed rooms. The paperwork had been tested and had held; the mouths of the experts only contradicted one another. ____ Halloran did what he should perhaps have done first: he sent the painting itself to the laboratory.",
+    src:"Case Log — Changing Rooms",
+    stem:"Which choice completes the text with the most logical transition?",
+    choices:[
+      { text:"Accordingly", correct:true, why:"Because the paper led nowhere and testimony canceled out, the logical next step follows: test the canvas. ‘Accordingly’ marks that consequence." },
+      { text:"Nevertheless", trap:"reversal", why:"‘Nevertheless’ signals acting against the prior facts; here Halloran acts because of them, not in spite of them." },
+      { text:"For instance", trap:"wrong-question", why:"Sending the painting to the lab is the next step, not an example of the previous sentence." },
+      { text:"Meanwhile", trap:"red-herring", why:"‘Meanwhile’ marks simultaneous action elsewhere, but this is a consequence that follows in sequence." }
+    ],
+    clue:{ title:"Test the Paint", text:"Papers held; testimony canceled out. Halloran sends the canvas itself to the lab." }
+  },
+  {
+    id:"c2-19", skill:"boundaries", difficulty:"medium",
+    passage:"He also pulled the studio log.",
+    src:"Convention — Items in a Series",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nDuring the six weeks of cleaning, the sealed studio was entered by exactly three people: a courier who never unpacked his cart, a night guard who checked the lock, ____",
+    choices:[
+      { text:"and Lena Sorokin, who worked there alone each day.", correct:true, why:"The series of three needs ‘and’ before the final item, and the nonrestrictive clause about Sorokin is correctly attached with a comma." },
+      { text:"and Lena Sorokin who worked there alone each day.", trap:"half-truth", why:"The nonrestrictive clause ‘who worked there alone each day’ must be set off by a comma; omitting it is a punctuation error." },
+      { text:"Lena Sorokin, who worked there alone each day.", trap:"wrong-question", why:"Dropping ‘and’ before the last item leaves the three-part series improperly joined." },
+      { text:"and Lena Sorokin; who worked there alone each day.", trap:"red-herring", why:"A semicolon cannot attach a dependent relative clause to a name; ‘who worked…’ is not an independent clause." }
+    ],
+    clue:{ title:"Three Entered — One Painted", text:"Studio log: in six weeks only a courier, a night guard, and Lena Sorokin entered. Only she was ever alone with the canvas." }
+  },
+
+  /* ---- ACT III (leads 20–27): the canvas confesses ---- */
+  {
+    id:"c2-20", skill:"words-in-context", difficulty:"hard",
+    passage:"The laboratory’s first images came back in ultraviolet, and they were eloquent. Beneath the amber varnish and the old-looking surface lay a ground layer that fluoresced with the cold, even glow of a modern priming — a foundation laid, the report said, within living memory, then disguised above with the patient counterfeit of age.",
+    src:"Evidence — Under UV",
+    stem:"As used in the text, “eloquent” most nearly means:",
+    choices:[
+      { text:"tellingly revealing", correct:true, why:"The UV images ‘spoke’ — they disclosed the modern ground clearly; ‘eloquent’ here means richly expressive of the truth, i.e., revealing." },
+      { text:"beautifully spoken", trap:"half-truth", why:"‘Eloquent’ often describes fine speech, but images don’t speak literally; the sense is that they reveal much, not that they are verbally graceful." },
+      { text:"silent", trap:"reversal", why:"Eloquent evidence communicates a great deal; ‘silent’ is the opposite of what the images do here." },
+      { text:"decorative", trap:"red-herring", why:"The images’ value is disclosure, not ornament; ‘decorative’ misreads their function." }
+    ],
+    clue:{ title:"A Modern Foundation", text:"UV shows a modern priming under the ‘old’ surface — a recent ground, disguised above to look centuries old." }
+  },
+  {
+    id:"c2-21", skill:"boundaries", difficulty:"hard",
+    passage:"The written findings were blunt where the painting was subtle.",
+    src:"Convention — Colon Before a List",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe cross-section revealed three layers the old master could never have used ____ a synthetic ground, an acrylic size, and a varnish tinted to fake the amber of age.",
+    choices:[
+      { text:"used:", correct:true, why:"The clause before the colon is independent (‘…could never have used’), so a colon may properly introduce the list of three layers that specifies them." },
+      { text:"used,", trap:"half-truth", why:"A comma is too weak to introduce this itemized list after a complete clause; a colon is the correct mark." },
+      { text:"used;", trap:"wrong-question", why:"A semicolon joins two independent clauses, but a list of noun phrases follows, not a clause — so a semicolon is wrong." },
+      { text:"used", trap:"reversal", why:"With no punctuation the list runs straight into the clause ungrammatically; the sentence needs the colon to introduce it." }
+    ],
+    clue:{ title:"Three Impossible Layers", text:"Cross-section: a synthetic ground, an acrylic size, a varnish tinted to fake age — none of them available to Verrocht." }
+  },
+  {
+    id:"c2-22", skill:"command-evidence", difficulty:"hard",
+    data:{ caption:"Pigments identified in the canvas and the year each first became available", headers:["Pigment","First available","In the painting?"], rows:[
+      ["Lead-tin yellow","c. 1300","Yes"],
+      ["Natural ultramarine","c. 1400","Yes"],
+      ["Prussian blue","1706","Yes"],
+      ["Phthalocyanine green","1935","Yes"]
+    ]},
+    passage:"Aldous Verrocht died in 1690. Halloran laid the pigment analysis beside that single date.",
+    src:"Evidence — Pigment Timeline",
+    stem:"Which choice best uses the table to establish that the canvas could not have been painted by Verrocht?",
+    choices:[
+      { text:"The painting contains phthalocyanine green, first available in 1935 — 245 years after Verrocht died in 1690.", correct:true, why:"A pigment that did not exist until 1935 cannot appear in a painting finished by 1690; this single anachronism proves the canvas postdates the master." },
+      { text:"The painting contains lead-tin yellow, available from about 1300.", trap:"wrong-question", why:"That pigment was available in Verrocht’s time, so it is fully consistent with his authorship and proves nothing about a forgery." },
+      { text:"The painting uses four different pigments, showing an unusually broad palette.", trap:"red-herring", why:"The number of pigments is irrelevant; only whether any postdates 1690 matters, and this choice never says one does." },
+      { text:"Prussian blue, from 1706, shows the painting is at most a few decades too late.", trap:"half-truth", why:"Prussian blue is indeed anachronistic, but ‘a few decades’ understates it — phthalocyanine green (1935) is the decisive, far larger gap the claim needs." }
+    ],
+    clue:{ title:"1935 Paint on a 1690 Master", text:"The canvas contains phthalocyanine green — impossible before 1935. Verrocht died 1690. The painting is unquestionably modern." }
+  },
+  {
+    id:"c2-23", skill:"form-structure", difficulty:"hard",
+    passage:"One oddity remained, and it was the oddity that named a person.",
+    src:"Convention — Verb Tense & Sequence",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nIn the lower-left corner the forger had painted a faint water stain — a blemish that the real, long-lost canvas ____ only after a flood in 1962, decades after the original was made.",
+    choices:[
+      { text:"had acquired", correct:true, why:"The stain came to the real canvas before the forger copied it, so the past perfect ‘had acquired’ correctly places that acquisition prior to the later forgery — and after the 1962 flood." },
+      { text:"acquires", trap:"reversal", why:"Present tense ‘acquires’ clashes with the wholly past narrative and the fixed 1962 event." },
+      { text:"has acquired", trap:"half-truth", why:"Present perfect ‘has acquired’ ties the action to the present; the sequence needs the past-before-past ‘had acquired.’" },
+      { text:"acquiring", trap:"wrong-question", why:"‘Acquiring’ is a participle, not a finite verb, leaving the relative clause without a proper predicate." }
+    ],
+    clue:{ title:"A Stain From 1962", text:"The fake reproduces a water stain the real painting only got in a 1962 flood — a flaw that postdates the original by centuries." }
+  },
+  {
+    id:"c2-24", skill:"text-structure", difficulty:"hard",
+    passage:"Halloran understood, now, what the stain meant. A forger inventing a picture would not add a random blemish to a pristine corner. This stain had been copied — faithfully, foolishly — from something. And the only place the water-stained original survived was a single conservation photograph taken in 1962, before the real canvas vanished for good.",
+    src:"Case Log — What the Stain Proves",
+    stem:"Which choice best describes the reasoning the paragraph carries out?",
+    choices:[
+      { text:"It infers that the forger worked from the 1962 photograph, since only there does the copied stain appear.", correct:true, why:"The paragraph reasons from ‘the stain was copied’ to ‘copied from the one surviving image with that stain — the 1962 photo,’ pinning the forger’s source." },
+      { text:"It concludes that the original painting was destroyed in the 1962 flood.", trap:"red-herring", why:"The flood stained the canvas; the passage doesn’t say the flood destroyed it, and that isn’t the inference being drawn." },
+      { text:"It argues the stain proves the painting is authentic after all.", trap:"reversal", why:"The stain proves copying from a later photo — evidence of forgery, not authenticity." },
+      { text:"It suggests the forger added the stain at random to age the picture.", trap:"half-truth", why:"The paragraph explicitly rejects randomness (‘would not add a random blemish’); the stain was copied from a source." }
+    ],
+    clue:{ title:"Copied From a Photo", text:"The forger reproduced the 1962 stain — so they worked from the 1962 conservation photo, the only image showing it." }
+  },
+  {
+    id:"c2-25", skill:"words-in-context", difficulty:"hard",
+    passage:"There remained the question of who could have seen that photograph. The 1962 conservation archive was not public; it was not even general to the gallery. It lived in a locked flat-file in the restoration studio, and access to it was the exclusive province of the conservator on duty.",
+    src:"Evidence — The Archive",
+    stem:"As used in the text, “province” most nearly means:",
+    choices:[
+      { text:"domain of responsibility", correct:true, why:"‘The exclusive province of the conservator’ means the archive fell within the conservator’s own sphere of authority and access — a domain reserved to that role." },
+      { text:"a territorial region", trap:"red-herring", why:"The literal geographic ‘province’ doesn’t fit; the sense is a field of control, not a place on a map." },
+      { text:"a proven fact", trap:"half-truth", why:"‘Province’ is unrelated to ‘proof’ despite the sound; it means an area of responsibility here." },
+      { text:"a temporary loan", trap:"reversal", why:"Exclusive access is ongoing authority, not a temporary loan; this reverses the sense of ownership." }
+    ],
+    clue:{ title:"Only the Conservator", text:"The 1962 photo lived in a locked file in the restoration studio — reachable only by the conservator on duty. Lena Sorokin." }
+  },
+  {
+    id:"c2-26", skill:"boundaries", difficulty:"hard",
+    passage:"Halloran set the proofs in a row, the way he liked to before he was sure.",
+    src:"Convention — Series With Internal Commas",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThree findings pointed one way: a pigment, phthalocyanine green, that postdated the master by centuries; a copied stain that came from a 1962 photograph; ____",
+    choices:[
+      { text:"and sole access to that photograph, which belonged to the conservator alone.", correct:true, why:"When series items contain internal commas, semicolons separate them and the last takes ‘and’; this final item, itself containing a nonrestrictive clause, is correctly introduced." },
+      { text:"and sole access to that photograph which belonged to the conservator alone.", trap:"half-truth", why:"The nonrestrictive clause ‘which belonged to the conservator alone’ needs a comma before it; omitting it is an error." },
+      { text:"sole access to that photograph, which belonged to the conservator alone.", trap:"wrong-question", why:"The final item in the semicolon series still needs ‘and’ before it; dropping it leaves the list unjoined." },
+      { text:"and sole access to that photograph; which belonged to the conservator alone.", trap:"reversal", why:"A semicolon here wrongly severs the nonrestrictive clause from the noun it modifies, breaking rather than joining the item." }
+    ],
+    clue:{ title:"Three Findings, One Direction", text:"A 1935 pigment, a stain copied from a 1962 photo, and sole access to that photo — all pointing at one person." }
+  },
+  {
+    id:"c2-27", skill:"text-structure", difficulty:"hard",
+    passage:"It was, in the end, a portrait of its own maker. The forger had the skill to lay a modern ground and glaze it into false antiquity; had the patience of six unobserved weeks; had a pigment no seventeenth-century hand could own; and had, fatally, copied a stain that existed only in a photograph kept under one person’s lock. Motive belonged to several. But the hand — the trained, private, photograph-guided hand — belonged to only one.",
+    src:"Case Log — The Portrait of the Maker",
+    stem:"Which choice best states the deductive conclusion the paragraph is built to deliver?",
+    choices:[
+      { text:"The forger is the conservator — the one person with the skill, the private weeks, and sole access to the photograph the fake was copied from.", correct:true, why:"The paragraph gathers skill, unobserved time, the anachronistic pigment, and exclusive access to the source photo onto a single individual, which is the deduction it constructs." },
+      { text:"The forger must be whoever most needed the auction to succeed.", trap:"reversal", why:"The passage grants that ‘motive belonged to several’ and pivots away from motive to the physical hand — so need alone doesn’t name the forger." },
+      { text:"Because several people had motive, the forger cannot be identified.", trap:"overstatement", why:"The paragraph uses the technical evidence to narrow past motive to one hand; it argues the case is solvable, not hopeless." },
+      { text:"The painting was forged by a team working in shifts in the studio.", trap:"red-herring", why:"Nothing supports a team; the evidence (private weeks, one-person access) points to a single maker." }
+    ],
+    clue:{ title:"The Hand Belongs to One", text:"Skill, six private weeks, a 1935 pigment, and sole access to the 1962 photograph converge on the conservator — Lena Sorokin." }
+  }
+];
+
 /* Focus-mode standalone pool (expanded in a later pass). A few to start. */
 const FOCUS_POOL = [
   {
@@ -902,7 +1277,7 @@ const FOCUS_POOL = [
 
 /* -------------------------------------------------- case + skill registries */
 const BANK = {}; // id -> question
-[CASE1_QUESTIONS, FOCUS_POOL].forEach(list => list.forEach(q => {
+[CASE1_QUESTIONS, CASE2_QUESTIONS, FOCUS_POOL].forEach(list => list.forEach(q => {
   q.skillLabel = SKILLS[q.skill].label;
   q.domain = SKILLS[q.skill].domain;
   BANK[q.id] = q;
@@ -915,17 +1290,48 @@ const CASE1 = {
   time:"~45–60 min",
   blurb:"Julian Mercer, the Alcazar’s untouchable leading man, is found dead in a dressing room locked from the inside. Five suspects, one impossible exit, and a note with three names — one of them smudged past reading.",
   suspects:[
-    { id:"vera",  name:"Vera Lindqvist",  role:"Understudy",       tag:"VL" },
-    { id:"clay",  name:"Desmond Clay",    role:"Director",         tag:"DC" },
-    { id:"marg",  name:"Marguerite Fenn", role:"Costume Designer", tag:"MF" },
-    { id:"oscar", name:"Oscar Bell",      role:"Stagehand",        tag:"OB" },
-    { id:"rho",   name:"Lucian Rho",      role:"Rival Actor",      tag:"LR" }
+    { id:"vera",  name:"Vera Lindqvist",  role:"Understudy",       tag:"VL",
+      dismiss:"Vera had motive — the role — but the notebook only proves ambition, not presence at the scene, and its 10:01 amber-cue entry puts her at the prompt corner, far from the room. Nothing on the board places her by that window." },
+    { id:"clay",  name:"Desmond Clay",    role:"Director",         tag:"DC",
+      dismiss:"Clay’s name is on the note, but being feared isn’t being guilty; the booth log times his voice on the headset from 9:20 to curtain — an alibi no clue contradicts." },
+    { id:"marg",  name:"Marguerite Fenn", role:"Costume Designer", tag:"MF",
+      dismiss:"Marguerite’s grief is suspicious and her credit was stolen, but motive without opportunity isn’t a case: she signed out at 9:30 and never returned. Show she could reach the locked room." },
+    { id:"oscar", name:"Oscar Bell",      role:"Stagehand",        tag:"OB",
+      dismiss:"Oscar knew the hidden sightlines and kept a ledger — make sure a clue actually ties him to the counterweight gallery, the wet-ink timing, and the smeared name before you charge him." },
+    { id:"rho",   name:"Lucian Rho",      role:"Rival Actor",      tag:"LR",
+      dismiss:"Rho’s greenroom alibi is loud and convenient, but a waiter confirms it independently — ‘convenient’ isn’t ‘broken.’ You need a clue that places him where he claims he wasn’t." }
   ],
   leads: CASE1_QUESTIONS.map(q => q.id),   // grows to 27
-  culprit:"oscar",  // provisional; full evidence chain lands with Act III
+  culprit:"oscar",
+  accuseTitle:"Name the killer",
   actOf(i){ return i < 9 ? 1 : i < 19 ? 2 : 3; }
 };
-const CASES = { case1: CASE1 };
+
+const CASE2 = {
+  id:"case2",
+  title:"The Cartographer",
+  crime:"Art forgery — the Thornfield Gallery",
+  time:"~45–60 min",
+  blurb:"A masterwork thought lost for three centuries has resurfaced, and the Thornfield Gallery will auction it in a week. An anonymous note says it is a lie. No body this time — only a canvas, a paper trail, and five people who could have turned paint into a fortune.",
+  suspects:[
+    { id:"odette", name:"Dr. Odette Rousseau", role:"Authenticator", tag:"OR",
+      dismiss:"Rousseau certified the painting, but being deceived by a masterful fake is not making it. She had no studio weeks, no brush on that canvas — connoisseurship fooled is negligence, not forgery." },
+    { id:"hugo",   name:"Hugo Brandt",         role:"Dealer",        tag:"HB",
+      dismiss:"Brandt’s provenance turned out genuinely old — the papers describe the real lost work, and the lab cleared them. Selling a fake he may have been duped by isn’t painting one; nothing puts a brush in his hand." },
+    { id:"lena",   name:"Lena Sorokin",        role:"Conservator",   tag:"LS",
+      dismiss:"Lena had the skill and the private weeks — but make sure a clue ties her hand specifically to the modern pigment and the 1962-photograph stain before you charge her." },
+    { id:"perce",  name:"Percival Thornfield", role:"Gallery Owner", tag:"PT",
+      dismiss:"Thornfield needed the sale to survive, but wanting a forgery to succeed isn’t executing one. He had neither the technical skill nor the unobserved studio time the fake required." },
+    { id:"anselm", name:"Anselm Roy",          role:"Rival Scholar", tag:"AR",
+      dismiss:"Roy is the man who cried fake — an odd forger who exposes his own work. Nothing ties his hand to the canvas, and his doubt is what cracked the case open." }
+  ],
+  leads: CASE2_QUESTIONS.map(q => q.id),
+  culprit:"lena",
+  accuseTitle:"Name the forger",
+  actOf(i){ return i < 9 ? 1 : i < 19 ? 2 : 3; }
+};
+
+const CASES = { case1: CASE1, case2: CASE2 };
 
 /* ============================================================================
    GLOBAL GAME STATE (persisted)
@@ -1075,8 +1481,11 @@ function screenMenu(){
   }
 
   // Full Cases
-  const m1 = CASE_META.case1 || {};
-  grid.appendChild(menuCard("📁 Full Cases", "Case 1: The Final Curtain — "+(m1.solved?("Solved · best "+(m1.bestRank||"—")) : "Unsolved")+"\nCase 2: coming in this build", CASE1.time, ()=>screenRouter("cases")));
+  const caseStatus = Object.keys(CASES).map((cid,i)=>{
+    const mm = CASE_META[cid] || {};
+    return "Case "+(i+1)+": "+CASES[cid].title+" — "+(mm.solved?("Solved · best "+(mm.bestRank||"—")):"Unsolved");
+  }).join("\n");
+  grid.appendChild(menuCard("📁 Full Cases", caseStatus, CASE1.time, ()=>screenRouter("cases")));
 
   // Focus
   const wk = weakestSkill();
@@ -1125,21 +1534,26 @@ function backBar(title){
 function screenCases(){
   const w = el("div", { class:"folder" }, [ backBar("PRECINCT 12 / FULL CASES") ]);
   w.appendChild(el("h2", { text:"Full Cases" }));
-  const m1 = CASE_META.case1 || {};
-  const card = el("div", { class:"menu-card" }, [
-    el("div", { class:"mc-title", text:"Case 1 — "+CASE1.title }),
-    el("div", { class:"mc-sub", text:CASE1.crime }),
-    el("p", { text:CASE1.blurb }),
-    el("div", { class:"mc-sub", html: m1.solved ? ("<strong>Solved</strong> — replaying for the record · best rank: "+(m1.bestRank||"—")) : "<strong>Unsolved</strong>" }),
-    el("div", { class:"btn-row", style:"margin-top:10px" }, [
-      el("button", { class:"btn primary", text: (Store.get("run",null)&&Store.get("run",null).caseId==="case1")?"Resume":"Open Case", onclick:()=>{
-        const r = Store.get("run",null);
-        if (r && r.caseId==="case1") resumeCase(); else screenCaseIntro("case1");
-      }})
-    ])
-  ]);
-  w.appendChild(card);
-  w.appendChild(el("p", { class:"muted", text:"Case 2 (an art-forgery ring) is being authored in this build and will appear here next." }));
+  const ids = Object.keys(CASES);
+  ids.forEach((cid, i)=>{
+    const c = CASES[cid];
+    const meta = CASE_META[cid] || {};
+    const run = Store.get("run", null);
+    const isActive = run && run.caseId === cid;
+    const card = el("div", { class:"menu-card" }, [
+      el("div", { class:"mc-title", text:"Case "+(i+1)+" — "+c.title }),
+      el("div", { class:"mc-sub", text:c.crime }),
+      el("p", { text:c.blurb }),
+      el("div", { class:"mc-sub", html: meta.solved ? ("<strong>Solved</strong> — replaying for the record · best rank: "+(meta.bestRank||"—")) : (isActive ? "<strong>In progress</strong>" : "<strong>Unsolved</strong>") }),
+      el("div", { class:"btn-row", style:"margin-top:10px" }, [
+        el("button", { class:"btn primary", text: isActive?"Resume":(meta.solved?"Replay":"Open Case"), onclick:()=>{
+          const r = Store.get("run",null);
+          if (r && r.caseId===cid) resumeCase(); else screenCaseIntro(cid);
+        }})
+      ])
+    ]);
+    w.appendChild(card);
+  });
   return w;
 }
 
@@ -1541,8 +1955,9 @@ function screenCaseIntro(caseId){
     }
     w.appendChild(rain);
   }
+  const caseNo = String(Object.keys(CASES).indexOf(caseId)+1).padStart(3,"0");
   w.appendChild(el("div",{class:"topbar"},[
-    el("div",{class:"crumbs",text:"PRECINCT 12 / CASE FILE 001"}),
+    el("div",{class:"crumbs",text:"PRECINCT 12 / CASE FILE "+caseNo}),
     el("button",{class:"btn ghost",text:"← Desk",onclick:()=>{ SFX.rainStop(); screenRouter("menu"); }})
   ]));
   w.appendChild(el("div",{class:"kicker",text:c.crime}));
@@ -1742,7 +2157,7 @@ function closeOverlay(){ OVER.innerHTML = ""; SFX.heartbeat(false); }
 function screenAccuse(){
   const c = CASES[RUN.caseId];
   const w = el("div", { class:"folder" });
-  w.appendChild(el("div",{class:"desk-head"},[ el("div",{class:"badge",text:"THE ACCUSATION"}), el("h2",{text:"Name the killer"}) ]));
+  w.appendChild(el("div",{class:"desk-head"},[ el("div",{class:"badge",text:"THE ACCUSATION"}), el("h2",{text: c.accuseTitle || "Name the culprit"}) ]));
   w.appendChild(el("p",{class:"muted",text:"Review the board, then charge one suspect. A wrong charge sends you back to the evidence — no penalty but your pride."}));
   const g = el("div",{class:"board-grid"});
   c.suspects.forEach(s=>{
@@ -1785,15 +2200,8 @@ function resolveAccusation(s){
   }
 }
 function wrongAccusationText(c, s){
-  const generic = "The clues on your board don’t close the loop on "+s.name+". Re-read them: the timeline, the locked room, and the note have to point at one person and only one.";
-  const specifics = {
-    vera:"Vera had motive — the role — but the notebook only proves ambition, not presence at the scene. Nothing on the board puts her by that window.",
-    clay:"Clay’s name is on the note, but being feared isn’t being guilty; his whereabouts during the curtain aren’t contradicted by any clue you’ve pinned.",
-    marg:"Marguerite’s grief is suspicious and her credit was stolen, but motive without opportunity isn’t a case. Show she could reach the locked room.",
-    oscar:"Oscar knew the hidden sightlines and had a ledger — but make sure a clue actually ties him to the open window and the wet-ink note before you charge him.",
-    rho:"Rho’s greenroom alibi is loud and convenient, but ‘convenient’ isn’t ‘broken.’ You need a clue that places him where he claimed he wasn’t."
-  };
-  return (specifics[s.id]||generic) + "<br><br><span class='small muted'>Attempts so far: "+RUN.accuseAttempts+". No penalty — but a good detective charges once.</span>";
+  const generic = "The clues on your board don’t close the loop on "+s.name+". Re-read them: the evidence has to point at one person and only one.";
+  return (s.dismiss || generic) + "<br><br><span class='small muted'>Attempts so far: "+RUN.accuseAttempts+". No penalty — but a good detective charges once.</span>";
 }
 
 function caseSolved(){
@@ -1863,6 +2271,7 @@ function caseSolved(){
 function rankIndex(r){ return ["Master Detective","Senior Investigator","Detective Second Grade","Rookie"].indexOf(r); }
 
 const SOLUTIONS = {
+  case2:"Lena Sorokin forged “The Cartographer.” The provenance was the false trail: Brandt’s paper chain had one unverifiable link at 1901, and everyone — Halloran included — first suspected the documents. But the laboratory found the papers genuinely old (rag paper, aged iron-gall ink); they truly describe the real, long-lost painting. The forgery was never in the paper — it was in the canvas. Under ultraviolet, a modern priming glowed beneath the ‘aged’ surface; the cross-section held a synthetic ground, an acrylic size, and a varnish tinted to fake amber age. Decisive proof came from a single pigment: phthalocyanine green, first manufactured in 1935 — 245 years after Verrocht died in 1690. A painting cannot contain a color that will not exist for two and a half centuries. Then the tell that named a person: in the lower-left corner the forger had lovingly copied a faint water stain — a blemish the real canvas acquired only in a 1962 flood, preserved in exactly one place, a conservation photograph locked in the restoration studio’s flat-file. Access to that archive was the exclusive province of the conservator on duty. Motive belonged to several — Thornfield’s debts, Brandt’s commission — but skill, six unobserved weeks with the canvas, a twentieth-century pigment, and sole access to the 1962 photograph the fake was copied from all belong to one trained, private hand. Lena Sorokin.",
   case1:"Oscar Bell killed Julian Mercer. The door was bolted from within and the only window opened a hand’s width onto an undisturbed, dust-filmed sill — so no one entered the ordinary way. But a theater is not a box; it is a machine threaded with counterweight shafts, and in thirty years Bell had learned to move through them. The oiled second key in his locker opened the counterweight gallery directly behind the dressing rooms: a way in that left the door bolted behind him. Motive lived in his ledger — a year of quiet monthly payments that jumped from $40 to $95 the very month Mercer first threatened to go to the police. Mercer’s note settles the rest: not a list of enemies but an interrupted confession. Two names were written plainly — Clay and Fenn — because they merely knew the secret; both had airtight alibis (the booth log, the cancelled fitting). The third name, the blackmailer’s, was begun and then dragged into a smear by a broad, soft surface crossing still-wet ink — a gloved hand snatching the page in the instant of the killing. The wet ink fixed the time near 10:01; Vera’s own notebook, logging the prompt-corner amber cue at that minute, put her the length of the theater away and cleared her. Means, motive, opportunity, and a name worth destroying converge on one man — the one who could cross the walls, the one being paid in secret, the one whose name could not be allowed to dry on the page. Oscar Bell."
 };
 

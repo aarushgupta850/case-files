@@ -68,17 +68,19 @@ for (const q of all){
 ok("All "+all.length+" questions structurally valid", structOk);
 ok("Has 2-3 data-table questions", dataQ>=2 && dataQ<=4, "found "+dataQ);
 
-console.log("\n== WEIGHTING & CURVE (Case 1) ==");
-const c1 = CASES.case1.leads.map(id=>BANK[id]);
-const dom = {}; c1.forEach(q=>{ const d=SKILLS[q.skill].domain; dom[d]=(dom[d]||0)+1; });
-const craftPct = dom.craft/c1.length, convPct = dom.conventions/c1.length;
-ok("Craft & Structure ~50%", craftPct>=0.40 && craftPct<=0.58, (craftPct*100).toFixed(0)+"%");
-ok("Conventions ~35%", convPct>=0.25 && convPct<=0.40, (convPct*100).toFixed(0)+"%");
-ok("27 leads in Case 1", c1.length===27, ""+c1.length);
 const diffRank = { easy:0, medium:1, hard:2 };
-const seq = c1.map(q=>diffRank[q.difficulty]);
-let nonDecreasing = true; for (let i=1;i<seq.length;i++) if (seq[i] < seq[i-1]-0) { /* allow plateaus */ }
-ok("Difficulty rises easy->medium->hard", seq[0]===0 && seq[26]===2 && Math.max(...seq.slice(0,9))<=1 && Math.min(...seq.slice(19))>=1);
+["case1","case2"].forEach((cid, idx)=>{
+  const c = CASES[cid];
+  console.log("\n== WEIGHTING & CURVE (Case "+(idx+1)+" — "+c.title+") ==");
+  const cq = c.leads.map(id=>BANK[id]);
+  const dom = {}; cq.forEach(q=>{ const d=SKILLS[q.skill].domain; dom[d]=(dom[d]||0)+1; });
+  const craftPct = dom.craft/cq.length, convPct = dom.conventions/cq.length;
+  ok("Craft & Structure ~50%", craftPct>=0.40 && craftPct<=0.58, (craftPct*100).toFixed(0)+"%");
+  ok("Conventions ~35%", convPct>=0.25 && convPct<=0.40, (convPct*100).toFixed(0)+"%");
+  ok("27 leads", cq.length===27, ""+cq.length);
+  const seq = cq.map(q=>diffRank[q.difficulty]);
+  ok("Difficulty rises easy->medium->hard", seq[0]===0 && seq[26]===2 && Math.max(...seq.slice(0,9))<=1 && Math.min(...seq.slice(19))>=1);
+});
 
 console.log("\n== ANSWER DISTRIBUTION (Fisher-Yates, 12000 renders) ==");
 const counts={A:0,B:0,C:0,D:0};
