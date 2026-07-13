@@ -36,7 +36,14 @@ uniformly distributed across A–D (verified: max deviation 0.57% over 12,000 re
 
 ## Status
 
-Built in order: **engine → Case 1 → acceptance tests → Case 2 → Focus Mode → polish.** See commit history.
+Complete. Built in order: **engine → Case 1 → acceptance tests → Case 2 → Focus Mode → polish.**
+
+- **74 original questions**: 27 (The Final Curtain), 27 (The Cartographer), 20 Focus-pool.
+- Two full cases with false trails, mid-act twists, evidence boards, and accusation flows.
+- Focus Mode (per-skill 10-lead mini-cases), Cold Cases with a closed archive, Detective's Record with a trend sparkline.
+- Verified headlessly: `test/` runs 14 content checks + 46 jsdom integration checks green.
+
+Human pass still recommended for what a headless run can't judge: audio (silent until first interaction, then honoring mute/volume), animation vs. reduced-motion, small-screen layout, and screen-reader output.
 
 ## License
 

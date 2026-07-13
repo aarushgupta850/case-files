@@ -1602,11 +1602,13 @@ function freshCareer(){
 }
 let CAREER = Store.get("career", null) || freshCareer();
 let COLD = Store.get("cold", null) || {};        // id -> {qid, pickTrap, pickText, when}
+let COLD_ARCHIVE = Store.get("coldArchive", null) || {}; // id -> {qid, closedWhen} (closed on reopen)
 let CASE_META = Store.get("caseMeta", null) || {}; // caseId -> {solved, bestRank, attempts}
 
 function persistAll(){
   Store.set("career", CAREER);
   Store.set("cold", COLD);
+  Store.set("coldArchive", COLD_ARCHIVE);
   Store.set("caseMeta", CASE_META);
 }
 
@@ -1637,9 +1639,9 @@ function weakestSkill(){
   return worst;
 }
 function rankFor(hits, total){
-  const need = total >= 20 ? 22/27 : 7/10;   // scale threshold
+  // Master: 22+/27 in a full case, 7+/10 in Focus; then Senior, Detective 2nd, Rookie.
   const r = hits/total;
-  if (r >= (total>=20?22/27:0.7)) return "Master Detective";
+  if (r >= (total >= 20 ? 22/27 : 0.7)) return "Master Detective";
   if (r >= 0.6) return "Senior Investigator";
   if (r >= 0.45) return "Detective Second Grade";
   return "Rookie";
@@ -1833,21 +1835,72 @@ function screenCold(){
   const w = el("div", { class:"folder" }, [ backBar("PRECINCT 12 / COLD CASES") ]);
   w.appendChild(el("h2", { text:"Cold Cases" }));
   const ids = Object.keys(COLD);
-  if (!ids.length){ w.appendChild(el("p", { class:"muted", text:"No open cold cases. A lead missed on the first try lands here for review." })); return w; }
-  w.appendChild(el("p", { class:"muted", text:ids.length+" lead(s) went cold. Reopen to re-try with shuffled choices; answer right to close." }));
-  w.appendChild(el("div", { class:"btn-row" }, [
-    el("button", { class:"btn primary", text:"Reopen All", onclick:()=>startColdReopen(ids) })
-  ]));
-  ids.forEach(id=>{
-    const c = COLD[id]; const q = BANK[c.qid];
-    if (!q) return;
-    w.appendChild(el("div", { class:"clue-card", style:"margin-top:12px" }, [
-      el("div", { class:"ct", text:q.skillLabel+" · you fell for "+(TRAPS[c.pickTrap]||"a trap") }),
-      el("div", { class:"cb", text:q.passage.slice(0,120)+"…" }),
-      el("div", { class:"small oxblood", text:"Your pick: "+c.pickText })
+  const archiveIds = Object.keys(COLD_ARCHIVE);
+
+  if (!ids.length){
+    w.appendChild(el("p", { class:"muted", text: archiveIds.length ? "No open cold cases — every miss has been closed. Nice work." : "No open cold cases. A lead missed on the first try lands here for review." }));
+  } else {
+    w.appendChild(el("p", { class:"muted", text:ids.length+" lead"+(ids.length>1?"s":"")+" went cold. Reopen to re-try with shuffled choices; answer right on the reopen to close." }));
+    w.appendChild(el("div", { class:"btn-row" }, [
+      el("button", { class:"btn primary", text:"Reopen All ("+ids.length+")", onclick:()=>startColdReopen(ids) })
     ]));
-  });
+    ids.forEach(id=>{
+      const c = COLD[id]; const q = BANK[c.qid];
+      if (!q) return;
+      const correct = q.choices.find(x=>x.correct);
+      w.appendChild(el("div", { class:"clue-card", style:"margin-top:12px" }, [
+        el("div", { class:"ct", text:q.skillLabel+" · you fell for "+(TRAPS[c.pickTrap]||"a trap") }),
+        el("div", { class:"cb", text:(q.passage||"").slice(0,150)+((q.passage||"").length>150?"…":"") }),
+        el("div", { class:"small", style:"margin-top:6px" }, [
+          el("span",{class:"oxblood",text:"✗ Your pick: "}), el("span",{text:c.pickText})
+        ]),
+        el("div", { class:"small", style:"margin-top:2px" }, [
+          el("span",{style:"color:var(--good)",text:"✓ Answer: "}), el("span",{text:correct.text})
+        ]),
+        el("div", { class:"small muted", style:"margin-top:4px", text:"Why: "+correct.why }),
+        el("div", { class:"btn-row", style:"margin-top:8px" }, [
+          el("button", { class:"btn ghost", text:"Reopen this one", onclick:()=>startColdReopen([id]) })
+        ])
+      ]));
+    });
+  }
+
+  // Archive of closed cold cases (remain viewable)
+  if (archiveIds.length){
+    w.appendChild(el("hr",{class:"divider"}));
+    w.appendChild(el("h3",{text:"Closed — Archive ("+archiveIds.length+")"}));
+    w.appendChild(el("p",{class:"small muted",text:"Leads you missed once and later closed on a reopen. Kept for the record."}));
+    archiveIds.forEach(id=>{
+      const a = COLD_ARCHIVE[id]; const q = BANK[a.qid];
+      if (!q) return;
+      w.appendChild(el("div",{class:"clue-card",style:"margin-top:10px;opacity:.85"},[
+        el("div",{class:"ct",style:"color:var(--good)",text:"CLOSED ✓ · "+q.skillLabel}),
+        el("div",{class:"cb small",text:(q.passage||"").slice(0,110)+"…"}),
+        el("div",{class:"small muted",text:"Once trapped by "+(TRAPS[a.pickTrap]||"a distractor")+" — now closed."})
+      ]));
+    });
+  }
   return w;
+}
+
+/* tiny inline-SVG sparkline (no external assets); values are 0–100 */
+function sparkline(vals){
+  const n = vals.length, W = 300, H = 60, pad = 8;
+  const x = i => pad + (n===1?0:(i/(n-1))*(W-2*pad));
+  const y = v => (H-pad) - (v/100)*(H-2*pad);
+  const pts = vals.map((v,i)=> x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ");
+  const dots = vals.map((v,i)=> '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="2.6" fill="#7d2331"/>').join("");
+  const last = vals[vals.length-1], lo = Math.min.apply(null,vals), hi = Math.max.apply(null,vals);
+  const svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="72" preserveAspectRatio="none" role="img" '
+    + 'aria-label="First-try percentage across the last '+n+' sessions; most recent '+last+' percent, ranging '+lo+' to '+hi+' percent.">'
+    + '<line x1="'+pad+'" y1="'+y(0).toFixed(1)+'" x2="'+(W-pad)+'" y2="'+y(0).toFixed(1)+'" stroke="rgba(42,38,34,.18)" stroke-width="1"/>'
+    + '<polyline points="'+pts+'" fill="none" stroke="#a9822b" stroke-width="2.2"/>'+dots+'</svg>';
+  const box = el("div", {});
+  const wrap = el("div", { style:"background:rgba(0,0,0,.04);border:1px solid var(--line);border-radius:6px;padding:6px 8px" });
+  wrap.innerHTML = svg;
+  box.appendChild(wrap);
+  box.appendChild(el("div", { class:"small muted", style:"margin-top:4px", text:"Most recent: "+last+"%  ·  range "+lo+"–"+hi+"%  ·  "+n+" session"+(n>1?"s":"") }));
+  return box;
 }
 
 function screenRecord(){
@@ -1855,6 +1908,16 @@ function screenRecord(){
   w.appendChild(el("h2", { text:"Detective’s Record" }));
   const ft = pct(CAREER.firstTryHits, CAREER.firstTryTotal);
   w.appendChild(el("p", { html:"<strong>"+CAREER.leadsCracked+"</strong> leads cracked · <strong>"+ft+"%</strong> first-try · streak <strong>"+CAREER.streak.current+"</strong> (best "+CAREER.streak.best+") · cold cases closed <strong>"+CAREER.coldClosed+"</strong>" }));
+
+  // sparkline: first-try % across the last 10 sessions
+  const sess = CAREER.sessions || [];
+  w.appendChild(el("h3", { text:"First-try % — last 10 sessions" }));
+  if (sess.length < 2){
+    w.appendChild(el("p", { class:"small muted", text:"Finish a case or Focus run or two and your trend line will appear here." }));
+  } else {
+    w.appendChild(sparkline(sess));
+  }
+
   const bars = el("div", { class:"bars" });
   bars.appendChild(el("h3", { text:"Accuracy by skill (first-try)" }));
   Object.keys(SKILLS).forEach(k=>{
@@ -1922,7 +1985,7 @@ function screenSettings(){
     if (conf.value.trim() !== "RESET") return;
     Store.clearAll();
     SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
-    CAREER = freshCareer(); COLD = {}; CASE_META = {}; clearRun();
+    CAREER = freshCareer(); COLD = {}; COLD_ARCHIVE = {}; CASE_META = {}; clearRun();
     saveSettings(); persistAll();
     announce("All data reset."); screenRouter("menu");
   });
@@ -2162,7 +2225,14 @@ function renderQuestionCard(q, opts={}){
   // keyboard within a card
   card.tabIndex = -1;
   card._keyHandler = (e)=>{
-    if (state.solved) return;
+    if (state.solved){
+      // Enter advances to the next scene once the lead is unlocked
+      if (e.key === "Enter"){
+        const adv = card.querySelector(".toolbar .btn.primary") || APP.querySelector(".scene .toolbar .btn.primary");
+        if (adv){ e.preventDefault(); adv.click(); }
+      }
+      return;
+    }
     const k = e.key.toUpperCase();
     if (["A","B","C","D"].includes(k)){ const i = "ABCD".indexOf(k); if (i < nodes.length){ e.preventDefault(); pick(i); } }
     else if (["1","2","3","4"].includes(k)){ const i = +k-1; if (i < nodes.length){ e.preventDefault(); toggleStrike(i); } }
@@ -2386,8 +2456,8 @@ function openBoard(){
   const panel = el("div", { class:"folder modal" }, [
     el("div", { class:"topbar" }, [ el("h2",{text:"Evidence Board"}), el("button",{class:"btn ghost",text:"Close (Esc)",onclick:closeOverlay}) ])
   ]);
-  if (RUN){
-    const c = CASES[RUN.caseId];
+  const c = (RUN && RUN.caseId) ? CASES[RUN.caseId] : null;
+  if (c){
     panel.appendChild(el("p", { class:"muted", text:c.title+" — Act "+c.actOf(RUN.idx)+". Clues chain toward means, motive, and opportunity." }));
     panel.appendChild(el("h3",{text:"Suspects"}));
     const sg = el("div", { class:"board-grid" });
@@ -2399,7 +2469,7 @@ function openBoard(){
   const g = el("div", { class:"board-grid" });
   clues.forEach(cl=> g.appendChild(el("div",{class:"clue-card"},[ el("div",{class:"ct",text:cl.title}), el("div",{class:"cb",text:cl.text}) ])));
   panel.appendChild(g);
-  if (RUN && RUN.idx >= RUN.order.length){
+  if (c && RUN.idx >= RUN.order.length){
     panel.appendChild(el("div",{class:"toolbar"},[ el("button",{class:"btn primary",text:"Make the accusation →",onclick:()=>{ closeOverlay(); screenAccuse(); }}) ]));
   }
   back.appendChild(panel);
@@ -2603,7 +2673,12 @@ function playColdLead(){
   ]));
   const card = renderQuestionCard(q, {
     onSolved:(result)=>{
-      if (result.firstTry){ if (COLD[q.id]){ delete COLD[q.id]; CAREER.coldClosed++; persistAll(); } }
+      // closing a cold case requires a clean first-try on the reopen; archive it when closed
+      if (result.firstTry && COLD[q.id]){
+        COLD_ARCHIVE[q.id] = { qid:q.id, pickTrap:COLD[q.id].pickTrap, closedWhen:Date.now() };
+        delete COLD[q.id];
+        CAREER.coldClosed++;
+      }
       recordAnswer(q, result.firstTry, true);
       CAREER.leadsCracked++;
       persistAll();
@@ -2624,13 +2699,14 @@ function playColdLead(){
 document.addEventListener("keydown", (e)=>{
   if (e.key === "Escape"){
     if (OVER.firstChild) closeOverlay();
-    else if (RUN) openBoard();
+    else if (RUN && RUN.mode === "case") openBoard();
   }
 });
 
 /* ============================================================================
    DEV SELF-TEST  (answer-position distribution)  — window.__cfSelfTest()
    ============================================================================ */
+window.__cfBank = BANK; // read-only dev/test hook (see test/)
 window.__cfSelfTest = function(n){
   n = n || 100;
   const all = Object.values(BANK);

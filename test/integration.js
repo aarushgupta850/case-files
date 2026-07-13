@@ -73,7 +73,9 @@ check("Advanced to lead 2", /LEAD 2\/27/.test(txt()));
 
 for (const k of ["A","B","C","D"]){ doc.dispatchEvent(new win.KeyboardEvent("keydown",{key:k,bubbles:true})); if (/LEAD CRACKED/.test(txt())) break; }
 check("Keyboard A-D answers a lead", /LEAD CRACKED/.test(txt()));
-let nb2 = qa("button").find(b=>/Next lead →|To the accusation →/.test(b.textContent)); if (nb2) click(nb2);
+// Enter advances once a lead is unlocked (spec §7)
+doc.dispatchEvent(new win.KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+check("Enter advances to the next lead", /LEAD 3\/27/.test(txt()));
 
 let sawWrongTrap=false;
 for (let a=0; a<12 && !sawWrongTrap && !/Name the (killer|forger)/.test(txt()); a++){
@@ -109,6 +111,10 @@ check("Reset requires type-to-confirm", !!rInput && rInput.getAttribute("placeho
 
 win.startFocus("boundaries");
 check("Focus mode starts a lead", /FOCUS/.test(txt()) && !!q(".choices"));
+// Esc in Focus mode must not open a case-only board or crash
+const errsBefore = errors.length;
+doc.dispatchEvent(new win.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+check("Esc in Focus mode is safe (no crash, no broken board)", errors.length===errsBefore && !doc.getElementById("overlay-root").firstChild);
 
 win.screenCaseIntro("case1");
 check("Case intro shows suspects + pacing toggles", /Persons of interest/.test(txt()) && /Detective’s Watch/.test(txt()) && /Exam Pace/.test(txt()));
@@ -155,5 +161,27 @@ click(qa("button").find(b=>/Back to the evidence board/.test(b.textContent)));
 click(qa(".suspect.pick").find(s=>/Lena Sorokin/.test(s.textContent)));   // the forger
 click(Array.from(doc.querySelectorAll("button")).find(b=>/Yes — charge/.test(b.textContent)));
 check("Case 2: correct charge (conservator) solves it", /CASE CLOSED/.test(txt()) && /Sorokin/.test(txt()));
+
+// ---------- Detective's Record sparkline (>=2 sessions after two solved cases) ----------
+win.screenRouter("record");
+check("Record shows a sparkline after 2 sessions", !!q("svg") && /First-try %/.test(txt()));
+check("Record shows weakest-skill deep-link", /Your next focus/.test(txt()));
+
+// ---------- Cold Cases: reopen (first-try) closes into archive ----------
+const correctTexts = new Set(Object.values(win.__cfBank).map(qq=>qq.choices.find(c=>c.correct).text));
+const openColdIds = Object.keys(JSON.parse(win.localStorage.getItem("casefiles.v1.cold")||"{}"));
+check("There are cold cases to reopen", openColdIds.length>=1, "open:"+openColdIds.length);
+win.startColdReopen(openColdIds);
+let cg=0;
+while(/COLD CASE REVIEW/.test(txt()) && cg<openColdIds.length+3){
+  cg++;
+  const correctChoice = qa(".choice").find(ch=>correctTexts.has((ch.querySelector(".ctext")||{}).textContent));
+  if (correctChoice) click(correctChoice); else { for (const ch of qa(".choice")){ click(ch); if (ch.classList.contains("selected-right")) break; } }
+  const nb = qa("button").find(b=>/next →|Done →/i.test(b.textContent)); if (nb) click(nb); else break;
+}
+const arch = JSON.parse(win.localStorage.getItem("casefiles.v1.coldArchive")||"{}");
+check("Cold reopen (first-try) closes cases into archive", Object.keys(arch).length>=1, "archived:"+Object.keys(arch).length);
+win.screenRouter("cold");
+check("Cold Cases shows the Closed archive", /Closed — Archive/.test(txt()));
 
 check("No uncaught runtime errors", errors.length===0, errors.slice(0,3).join(" | "));
