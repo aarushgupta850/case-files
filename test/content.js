@@ -34,7 +34,7 @@ global.document = { querySelector:()=>makeEl(), querySelectorAll:()=>[], createE
 global.window = { addEventListener:()=>{}, removeEventListener:()=>{}, matchMedia:()=>({matches:false}), AudioContext:function(){return chain;}, localStorage:global.localStorage };
 global.setTimeout=()=>0; global.setInterval=()=>0; global.clearInterval=()=>{}; global.clearTimeout=()=>{}; global.alert=()=>{};
 
-code += "\n;global.__BANK=BANK;global.__SKILLS=SKILLS;global.__TRAPS=TRAPS;global.__fy=fisherYates;global.__CASES=CASES;";
+code += "\n;global.__BANK=BANK;global.__SKILLS=SKILLS;global.__TRAPS=TRAPS;global.__fy=fisherYates;global.__CASES=CASES;global.__FOCUS=FOCUS_POOL;";
 eval(code);
 const BANK=global.__BANK, SKILLS=global.__SKILLS, TRAPS=global.__TRAPS, fy=global.__fy, CASES=global.__CASES;
 
@@ -66,7 +66,15 @@ for (const q of all){
   if (problems.length){ structOk = false; console.log("  ✗ "+q.id+": "+problems.join(", ")); }
 }
 ok("All "+all.length+" questions structurally valid", structOk);
-ok("Has 2-3 data-table questions", dataQ>=2 && dataQ<=4, "found "+dataQ);
+// each full case should carry 2-3 data-table (Command of Evidence: Quantitative) questions
+["case1","case2"].forEach((cid,i)=>{
+  const n = CASES[cid].leads.map(id=>BANK[id]).filter(q=>q.data).length;
+  ok("Case "+(i+1)+" has 2-3 data-table questions", n>=2 && n<=3, "found "+n);
+});
+// total bank meets the spec: 27 per case x2 + >=20 focus pool = >=74
+const focusN = (global.__FOCUS||[]).length;
+ok("Focus pool has >=20 standalone questions", focusN>=20, "found "+focusN);
+ok("Total bank >=74 questions", all.length>=74, "found "+all.length);
 
 const diffRank = { easy:0, medium:1, hard:2 };
 ["case1","case2"].forEach((cid, idx)=>{

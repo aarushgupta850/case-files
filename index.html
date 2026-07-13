@@ -314,6 +314,12 @@ const el = (tag, attrs={}, kids=[]) => {
   return n;
 };
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+/* paragraph that honors \n as a line break (authored, trusted content only) */
+function multiP(text, attrs={}){
+  const p = el("p", attrs);
+  String(text).split("\n").forEach((line, i) => { if (i) p.appendChild(el("br")); p.appendChild(document.createTextNode(line)); });
+  return p;
+}
 const pct = (num, den) => den ? Math.round((num/den)*100) : 0;
 function announce(msg){ const n = $("#sr-log"); if (n){ n.textContent = ""; setTimeout(()=>{ n.textContent = msg; }, 30); } }
 
@@ -1272,6 +1278,254 @@ const FOCUS_POOL = [
       { text:"but", trap:"wrong-question", why:"‘But’ signals contrast, yet the two details are simply both true; there’s no opposition between them." }
     ],
     clue:{ title:"Note", text:"Blackmail letter: costly paper, handwriting hidden behind block printing." }
+  },
+
+  /* words-in-context */
+  {
+    id:"f-wic-2", skill:"words-in-context", difficulty:"medium",
+    passage:"The witness had a temper the defense meant to exploit, but on the stand she was maddeningly composed, answering each barbed question in a flat, level voice that gave the lawyer nothing to seize upon.",
+    src:"Focus — Words in Context",
+    stem:"As used in the text, “composed” most nearly means:",
+    choices:[
+      { text:"calm and self-possessed", correct:true, why:"Her ‘flat, level voice’ that gives the lawyer ‘nothing to seize upon’ shows steadiness under provocation — ‘composed’ means calm and in control." },
+      { text:"written", trap:"red-herring", why:"‘Compose’ can mean to write, but she is speaking on a stand, not authoring anything; out of scope." },
+      { text:"assembled from parts", trap:"half-truth", why:"‘Composed of’ can mean made up of, but here ‘composed’ describes her manner, not her composition." },
+      { text:"agitated", trap:"reversal", why:"The passage contrasts her behavior with her temper; ‘agitated’ is the opposite of the calm described." }
+    ],
+    clue:{ title:"Note", text:"The witness stayed composed under fire — no opening for the defense." }
+  },
+  /* text-structure & purpose */
+  {
+    id:"f-tsp-1", skill:"text-structure", difficulty:"medium",
+    passage:"The report opened not with the theft itself but with a description of the museum’s alarm system: its motion sensors, its pressure plates, its cameras trained on every door. Only after three paragraphs of these defenses did the writer note, almost gently, that none of them had recorded a thing.",
+    src:"Focus — Text Structure & Purpose",
+    stem:"What is the main purpose of describing the alarm system before revealing that it recorded nothing?",
+    choices:[
+      { text:"To heighten the mystery by establishing safeguards that should have made the theft impossible.", correct:true, why:"Detailing the defenses first makes their total failure striking — the structure builds the puzzle before delivering the twist that none worked." },
+      { text:"To recommend improvements to the museum’s security.", trap:"red-herring", why:"The passage reports what happened, not what should be upgraded; no recommendation is offered." },
+      { text:"To prove the guards were negligent.", trap:"overstatement", why:"Nothing blames the guards; the systems simply recorded nothing, which the text presents as mysterious, not as negligence." },
+      { text:"To explain how museum alarm systems generally work.", trap:"wrong-question", why:"The technical detail serves the mystery about this theft, not a general tutorial on alarms." }
+    ],
+    clue:{ title:"Note", text:"Every safeguard listed first — so their silence lands harder." }
+  },
+  {
+    id:"f-tsp-2", skill:"text-structure", difficulty:"hard",
+    passage:"Detective Ames distrusted confessions. A confession, he wrote, arrives too neatly; it answers every question at once and so invites no further looking. Evidence, by contrast, arrives in fragments that must be fitted, and in the fitting a lie reveals its seams. He had solved more cases doubting the eager than the silent.",
+    src:"Focus — Text Structure & Purpose",
+    stem:"Which choice best describes the function of the sentence beginning “Evidence, by contrast”?",
+    choices:[
+      { text:"It draws a contrast that explains why Ames trusts pieced-together evidence over tidy confessions.", correct:true, why:"‘By contrast’ sets fragmented evidence against the ‘too neat’ confession, giving the reason for his preference — the sentence’s structural job is that contrast." },
+      { text:"It provides a step-by-step method for collecting physical evidence.", trap:"red-herring", why:"No procedure is given; the sentence contrasts kinds of proof, not how to gather them." },
+      { text:"It concedes that confessions are usually reliable after all.", trap:"reversal", why:"The passage distrusts confessions; the sentence reinforces that view rather than conceding the opposite." },
+      { text:"It restates the opening sentence without adding anything.", trap:"half-truth", why:"It doesn’t merely restate; it introduces the contrasting case (evidence) that the opening lacked." }
+    ],
+    clue:{ title:"Note", text:"Ames trusts seams in fragments over the neatness of a confession." }
+  },
+  /* cross-text connections */
+  {
+    id:"f-ctc-1", skill:"cross-text", difficulty:"medium",
+    passage:"Text 1: The county surveyor insisted the old mill could not have burned by accident; the char pattern climbed the walls in three separate columns, and fire, left alone, does not start in three places at once.\nText 2: The insurer’s adjuster preferred caution: unusual char, he wrote, may follow hidden drafts or stored fuel, and a single blaze can appear to have many origins.",
+    src:"Focus — Cross-Text Connections",
+    stem:"How would the adjuster in Text 2 most likely respond to the surveyor’s conclusion in Text 1?",
+    choices:[
+      { text:"By arguing that the three char columns could still have a single accidental cause.", correct:true, why:"The adjuster says unusual char ‘may follow hidden drafts or stored fuel’ and one blaze can seem to have many origins — directly offering an innocent explanation for the surveyor’s three columns." },
+      { text:"By agreeing that the fire was certainly set deliberately.", trap:"reversal", why:"The adjuster urges caution against the arson conclusion; he would not endorse certainty of deliberate setting." },
+      { text:"By claiming the mill did not burn at all.", trap:"red-herring", why:"Neither text disputes that a fire occurred; the disagreement is about its cause." },
+      { text:"By providing the name of the person who set the fire.", trap:"wrong-question", why:"Text 2 addresses whether the pattern proves arson, not who any culprit is." }
+    ],
+    clue:{ title:"Note", text:"Surveyor: three columns = arson. Adjuster: one blaze can fake many origins." }
+  },
+  {
+    id:"f-ctc-2", skill:"cross-text", difficulty:"hard",
+    passage:"Text 1: A memoirist recalled her grandfather, the town’s long-serving judge, as scrupulously fair — a man who once fined himself for arriving late to his own court.\nText 2: A historian, working from court ledgers, found that the same judge dismissed a striking number of cases against local landowners, a pattern the records do not explain.",
+    src:"Focus — Cross-Text Connections",
+    stem:"Based on both texts, the historian’s finding most complicates the memoirist’s portrait by:",
+    choices:[
+      { text:"raising evidence of possible bias that the memoirist’s personal impression does not account for.", correct:true, why:"The ledger pattern of favoring landowners introduces a documented tension with the ‘scrupulously fair’ memory — complicating, without disproving, the personal portrait." },
+      { text:"proving the grandfather was never actually a judge.", trap:"red-herring", why:"Both texts agree he was the judge; the historian disputes his fairness, not his office." },
+      { text:"confirming the memoirist’s claim that he was scrupulously fair.", trap:"reversal", why:"The finding pulls against the fairness claim; it doesn’t confirm it." },
+      { text:"showing the memoirist invented the story about the fine.", trap:"overstatement", why:"Nothing suggests the fine anecdote is fabricated; the historian addresses case outcomes, not that story." }
+    ],
+    clue:{ title:"Note", text:"Warm memory of a fair judge vs. ledgers showing landowners let off." }
+  },
+  /* central ideas & details */
+  {
+    id:"f-cid-1", skill:"central-ideas", difficulty:"medium",
+    passage:"Forgers, it is often assumed, are undone by their mistakes. In truth they are more often undone by their skill. A clumsy fake is dismissed and forgotten; a brilliant one is celebrated, studied, and photographed under raking light by experts who, sooner or later, notice the one thing no amount of talent can supply: age itself.",
+    src:"Focus — Central Ideas & Details",
+    stem:"Which choice best states the main idea of the text?",
+    choices:[
+      { text:"A forgery’s very excellence invites the close study that eventually exposes what skill cannot fake — genuine age.", correct:true, why:"The passage overturns the ‘undone by mistakes’ assumption to argue that brilliance draws scrutiny revealing un-fakeable age — that reversal is the central idea." },
+      { text:"Forgers are always caught because they inevitably make mistakes.", trap:"reversal", why:"The text explicitly challenges this; it says skill, not mistakes, more often undoes them." },
+      { text:"Photographing paintings under raking light is the only way to detect fakes.", trap:"overstatement", why:"Raking light is one detail, not the sole method the passage endorses." },
+      { text:"Clumsy fakes are more dangerous than brilliant ones.", trap:"half-truth", why:"Clumsy fakes are ‘dismissed and forgotten’ — less dangerous, not more; this inverts the detail." }
+    ],
+    clue:{ title:"Note", text:"Skill invites scrutiny; scrutiny finds the age no forger can fake." }
+  },
+  {
+    id:"f-cid-2", skill:"central-ideas", difficulty:"medium",
+    passage:"The missing witness had left in a hurry — but not, the room suggested, in fear. Her coffee was finished, not spilled; her coat was gone but her umbrella remained, though rain streaked the window; and on the table lay a train schedule with a single departure circled in careful ink.",
+    src:"Focus — Central Ideas & Details",
+    stem:"Which choice best captures the main conclusion the details support?",
+    choices:[
+      { text:"The witness left deliberately and with a planned destination, not in a panic.", correct:true, why:"Finished coffee, a circled train, and calm departure (no spill, careful ink) all point to a planned exit — the details converge on deliberateness, not fear." },
+      { text:"The witness was taken against her will.", trap:"reversal", why:"The composed scene (finished coffee, circled schedule) argues against abduction, the opposite of what the details show." },
+      { text:"The witness forgot her umbrella by accident in her fear.", trap:"half-truth", why:"The passage frames the umbrella within a calm, deliberate exit (‘not in fear’), so ‘in her fear’ contradicts the main read." },
+      { text:"The witness never intended to travel anywhere.", trap:"red-herring", why:"The circled departure directly indicates travel; this ignores the key detail." }
+    ],
+    clue:{ title:"Note", text:"Finished coffee, circled train, careful ink — she left on purpose." }
+  },
+  /* command of evidence (quantitative + textual) */
+  {
+    id:"f-coe-1", skill:"command-evidence", difficulty:"medium",
+    data:{ caption:"Rainfall recorded at the harbor gauge on the night of the theft", headers:["Time","Rain (mm)"], rows:[
+      ["9 p.m.","0"],["10 p.m.","2"],["11 p.m.","11"],["Midnight","14"],["1 a.m.","1"]
+    ]},
+    passage:"A suspect claimed he could not have crossed the muddy yard near midnight because ‘it was bone dry all night.’",
+    src:"Focus — Command of Evidence",
+    stem:"Which choice best uses the gauge data to challenge the suspect’s claim?",
+    choices:[
+      { text:"The gauge recorded 11 mm at 11 p.m. and 14 mm at midnight, so the yard was far from dry when he says he crossed.", correct:true, why:"The two heaviest readings bracket midnight, directly contradicting ‘bone dry all night’ at the relevant time." },
+      { text:"The gauge recorded 0 mm at 9 p.m., showing the evening began dry.", trap:"wrong-question", why:"A dry 9 p.m. doesn’t speak to midnight; it actually leaves his claim unchallenged for the time in question." },
+      { text:"The gauge recorded only 1 mm at 1 a.m., so little rain fell overnight.", trap:"half-truth", why:"Cherry-picking the light 1 a.m. reading ignores the heavy 11 p.m.–midnight rainfall that undercuts his claim." },
+      { text:"The gauge recorded rain every hour from 9 p.m. to 1 a.m.", trap:"red-herring", why:"It didn’t (9 p.m. was 0 mm), and total-hours isn’t the point; the claim concerns whether it was dry near midnight." }
+    ],
+    clue:{ title:"Note", text:"11–14 mm around midnight sinks the ‘bone dry all night’ alibi." }
+  },
+  {
+    id:"f-coe-2", skill:"command-evidence", difficulty:"medium",
+    passage:"An investigator proposed that the letters were written by the same hand over many years, not forged at once. To support this, she needed evidence that the handwriting changed gradually across the dated letters rather than staying identical.",
+    src:"Focus — Command of Evidence",
+    stem:"Which finding, if true, would most directly support the investigator’s claim?",
+    choices:[
+      { text:"The slant of the writing drifts steadily rightward from the earliest dated letter to the latest.", correct:true, why:"A gradual, dated drift is exactly the ‘changed over years’ evidence the claim requires — consistent with one aging hand, not a single forging session." },
+      { text:"Every letter uses the identical ink and identical slant throughout.", trap:"reversal", why:"Uniformity would support a single sitting, the opposite of gradual change over years." },
+      { text:"The letters are all addressed to the same recipient.", trap:"red-herring", why:"The recipient says nothing about whether the handwriting evolved; it’s off-target." },
+      { text:"The paper of the letters came from the same manufacturer.", trap:"wrong-question", why:"Shared paper concerns materials, not the gradual handwriting change the claim is about." }
+    ],
+    clue:{ title:"Note", text:"A steady drift in slant across dates = one hand aging, not one forging." }
+  },
+  /* inferences */
+  {
+    id:"f-inf-1", skill:"inferences", difficulty:"medium",
+    passage:"Every guard on the night shift had signed the logbook on entering — every guard but Halloran’s witness, whose name appeared instead in the ‘departures’ column at a time when, by three other accounts, the building had already been locked for the night.",
+    src:"Focus — Inferences",
+    stem:"Which choice most logically completes the text?\n\nThe placement of the name therefore suggests that the witness ____",
+    choices:[
+      { text:"was recorded as leaving at a time she could not actually have left through the front door.", correct:true, why:"Her name sits in ‘departures’ at an hour the building was already locked per three accounts — the logical inference is that the recorded departure couldn’t have happened as written." },
+      { text:"never entered the building at all that night.", trap:"overstatement", why:"The oddity is about the departure time, not her entry; the text doesn’t support ‘never entered.’" },
+      { text:"signed the logbook exactly as the other guards did.", trap:"reversal", why:"The passage stresses she is the exception (‘every guard but’), so she did not sign like the others." },
+      { text:"was the guard responsible for locking the building.", trap:"red-herring", why:"Nothing assigns her the locking duty; that role is unsupported by the text." }
+    ],
+    clue:{ title:"Note", text:"Her ‘departure’ is logged after the doors were already locked." }
+  },
+  {
+    id:"f-inf-2", skill:"inferences", difficulty:"hard",
+    passage:"The ransom note demanded payment in a currency that had not circulated for a decade, and specified a drop at a station that had closed to passengers years before. The kidnapper, whoever he was, seemed to be living in a city that no longer quite existed.",
+    src:"Focus — Inferences",
+    stem:"Which choice most logically completes the text?\n\nThe details of the note most strongly imply that its writer ____",
+    choices:[
+      { text:"had been out of touch with the city for a long time.", correct:true, why:"Demanding a defunct currency and a closed station implies the writer’s knowledge of the city is years out of date — the ‘city that no longer exists’ is the clue." },
+      { text:"was intimately familiar with the city’s current layout.", trap:"reversal", why:"Using obsolete details indicates the opposite of current familiarity." },
+      { text:"intended to be paid promptly and easily.", trap:"half-truth", why:"The impossible currency and closed drop make prompt payment unlikely; the note’s outdatedness undercuts easy compliance." },
+      { text:"had personally closed the station years earlier.", trap:"red-herring", why:"Nothing connects the writer to closing the station; that’s an unsupported leap." }
+    ],
+    clue:{ title:"Note", text:"Defunct currency, closed station — the writer’s city is out of date." }
+  },
+  /* boundaries */
+  {
+    id:"f-bnd-2", skill:"boundaries", difficulty:"hard",
+    passage:"The clerk read the inventory aloud while Halloran checked each item.",
+    src:"Focus — Boundaries",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThree things were missing from the safe ____ a passport, a bundle of letters tied in ribbon, and a revolver that had not been fired in years.",
+    choices:[
+      { text:":", correct:true, why:"The clause before is independent (‘Three things were missing from the safe’), so a colon correctly introduces the list that specifies the three things." },
+      { text:",", trap:"half-truth", why:"A comma is too weak to introduce this itemized list after a complete clause; a colon is required." },
+      { text:";", trap:"wrong-question", why:"A semicolon joins independent clauses, but a list of noun phrases follows, not a clause." },
+      { text:" —", trap:"reversal", why:"A dash can introduce lists informally, but paired with these clean series commas the colon is the conventional, correct choice; the lone dash here reads as an interruption rather than a formal introduction." }
+    ],
+    clue:{ title:"Note", text:"Missing from the safe: a passport, tied letters, an unfired revolver." }
+  },
+  /* form, structure & sense */
+  {
+    id:"f-fss-1", skill:"form-structure", difficulty:"medium",
+    passage:"The two detectives disagreed about almost everything except the coffee.",
+    src:"Focus — Form, Structure & Sense",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\nNeither the sergeant nor the junior officers ____ willing to work the case after midnight.",
+    choices:[
+      { text:"were", correct:true, why:"In ‘neither…nor,’ the verb agrees with the nearer subject; ‘the junior officers’ is plural, so ‘were’ is correct." },
+      { text:"was", trap:"half-truth", why:"‘Was’ would agree with a singular nearer subject, but the nearer subject here is the plural ‘officers,’ requiring ‘were.’" },
+      { text:"is", trap:"wrong-question", why:"‘Is’ is singular and present, disagreeing with the plural nearer subject and the past-tense context." },
+      { text:"has been", trap:"reversal", why:"‘Has been’ is singular and perfect, clashing with the plural nearer subject." }
+    ],
+    clue:{ title:"Note", text:"Neither/nor: the verb follows the nearer subject." }
+  },
+  {
+    id:"f-fss-2", skill:"form-structure", difficulty:"hard",
+    passage:"Halloran reviewed the surveillance notes before dawn, when the precinct was empty and the only sound was the radiator ticking as the old building slowly warmed.",
+    src:"Focus — Form, Structure & Sense",
+    stem:"Which choice completes the text so that it conforms to the conventions of Standard English?\n\n____ across the street for hours, the informant had seen the courier arrive twice.",
+    choices:[
+      { text:"Having waited", correct:true, why:"The participial phrase must modify the sentence’s subject; ‘Having waited across the street… the informant’ correctly attaches the waiting to the informant." },
+      { text:"Waiting across the street for hours had let", trap:"wrong-question", why:"This turns the modifier into a clause that breaks the sentence’s structure and leaves ‘the informant had seen’ awkwardly doubled." },
+      { text:"After the street", trap:"red-herring", why:"‘After the street’ is nonsensical as a time/action phrase; it doesn’t describe who waited." },
+      { text:"Waited across the street for hours,", trap:"half-truth", why:"A bare past-tense ‘Waited…’ can’t serve as an introductory modifier here; it needs the participle ‘Having waited’ to attach to the subject." }
+    ],
+    clue:{ title:"Note", text:"An opening modifier must attach to the subject that follows it." }
+  },
+  /* transitions */
+  {
+    id:"f-trn-1", skill:"transitions", difficulty:"medium",
+    passage:"The fingerprints on the glass matched the gardener perfectly. ____ the gardener had poured drinks for every guest that evening, so his prints on a tumbler proved only that he had done his job.",
+    src:"Focus — Transitions",
+    stem:"Which choice completes the text with the most logical transition?",
+    choices:[
+      { text:"However,", correct:true, why:"A perfect print match seems damning, but the next clause defuses it; ‘however’ marks that the innocent explanation contrasts with the apparent significance." },
+      { text:"Consequently,", trap:"reversal", why:"‘Consequently’ would make the innocent explanation follow as a result of the match, but it actually works against the match’s importance." },
+      { text:"Likewise,", trap:"red-herring", why:"‘Likewise’ signals similarity, yet the two clauses stand in tension, not parallel." },
+      { text:"For example,", trap:"wrong-question", why:"The second clause isn’t an example of the print match; it’s a countervailing point." }
+    ],
+    clue:{ title:"Note", text:"The gardener’s prints prove only that he poured the drinks." }
+  },
+  {
+    id:"f-trn-2", skill:"transitions", difficulty:"hard",
+    passage:"For a week the inspector found nothing to connect the two robberies: different districts, different methods, different loot. ____ both crews had used the same rare knot to bind the night watchman — a detail no manual taught.",
+    src:"Focus — Transitions",
+    stem:"Which choice completes the text with the most logical transition?",
+    choices:[
+      { text:"Then, at last,", correct:true, why:"After a week of no connection, the discovery of a shared, untaught knot is the turning point; ‘then, at last’ signals the breakthrough that reverses the earlier futility." },
+      { text:"As a result,", trap:"reversal", why:"The shared knot isn’t a result of finding nothing; it’s the discovery that overturns that dead end." },
+      { text:"In the same way,", trap:"red-herring", why:"‘In the same way’ implies a parallel already established, but the point is that a link finally emerged where none had been." },
+      { text:"For instance,", trap:"wrong-question", why:"The knot isn’t an example of the crimes’ differences; it’s the single similarity that breaks the case open." }
+    ],
+    clue:{ title:"Note", text:"One rare, untaught knot ties two ‘unrelated’ robberies together." }
+  },
+  /* rhetorical synthesis */
+  {
+    id:"f-rht-1", skill:"rhetorical", difficulty:"medium",
+    passage:"While researching, a student took these notes:\n• The Perev Bridge opened in 1887.\n• It was the county’s first iron bridge.\n• By 1900 it carried about 4,000 crossings a day.\n• It was demolished in 1954.",
+    src:"Focus — Rhetorical Synthesis",
+    stem:"The student wants to emphasize how heavily the bridge was used. Which choice most effectively uses the relevant information to accomplish this goal?",
+    choices:[
+      { text:"By 1900, the Perev Bridge carried about 4,000 crossings a day.", correct:true, why:"The traffic figure is the note that speaks directly to heavy use, so it best serves the stated goal." },
+      { text:"The Perev Bridge, the county’s first iron bridge, opened in 1887.", trap:"wrong-question", why:"True and relevant to novelty, but it emphasizes being first and its opening date, not how heavily it was used." },
+      { text:"The Perev Bridge was demolished in 1954.", trap:"red-herring", why:"Its demolition is unrelated to usage volume; it doesn’t serve the goal at all." },
+      { text:"The Perev Bridge, made of iron, opened in 1887 and later closed.", trap:"half-truth", why:"It stitches together facts about material and dates but omits the traffic figure that the goal requires." }
+    ],
+    clue:{ title:"Note", text:"To emphasize use, cite the 4,000 daily crossings." }
+  },
+  {
+    id:"f-rht-2", skill:"rhetorical", difficulty:"hard",
+    passage:"A student researching two chemists took these notes:\n• Adela Roth studied how dyes fade in sunlight.\n• Roth published her fading tables in 1911.\n• Tomas Vek studied how dyes bind to wool.\n• Vek published his binding results in 1913.",
+    src:"Focus — Rhetorical Synthesis",
+    stem:"The student wants to highlight a difference between the two chemists’ research. Which choice most effectively uses the notes to accomplish this goal?",
+    choices:[
+      { text:"Whereas Roth studied how dyes fade in sunlight, Vek studied how dyes bind to wool.", correct:true, why:"It pairs the two distinct research focuses with ‘whereas,’ directly presenting the difference the goal asks for." },
+      { text:"Roth published in 1911, and Vek published in 1913.", trap:"wrong-question", why:"This contrasts publication dates, not the subjects of their research, which is the difference the goal targets." },
+      { text:"Both Roth and Vek conducted research on dyes.", trap:"reversal", why:"Emphasizing what they shared highlights a similarity, the opposite of the requested difference." },
+      { text:"Roth studied how dyes fade, and she published her tables in 1911.", trap:"half-truth", why:"It only describes Roth, so it can’t present a difference between the two chemists." }
+    ],
+    clue:{ title:"Note", text:"To show a difference, contrast Roth’s fading with Vek’s binding." }
   }
 ];
 
@@ -1767,16 +2021,16 @@ function renderQuestionCard(q, opts={}){
     const thr = el("tr"); q.data.headers.forEach(h=> thr.appendChild(el("th",{text:h}))); t.appendChild(thr);
     q.data.rows.forEach(r=>{ const tr = el("tr"); r.forEach(c=> tr.appendChild(el("td",{text:String(c)}))); t.appendChild(tr); });
     pass.appendChild(t);
-    if (q.passage) pass.appendChild(el("p",{text:q.passage}));
+    if (q.passage) pass.appendChild(multiP(q.passage));
   } else {
-    pass.appendChild(el("p", { text:q.passage }));
+    pass.appendChild(multiP(q.passage));
   }
   card.appendChild(pass);
 
   // stem (may contain an embedded blank/prompt after \n\n)
   const stemParts = q.stem.split("\n\n");
   card.appendChild(el("div", { class:"stem", text: stemParts[0] }));
-  if (stemParts[1]) card.appendChild(el("div", { class:"passage", style:"border-left-color:var(--inkblue)" }, [ el("p",{text:stemParts[1]}) ]));
+  if (stemParts[1]) card.appendChild(el("div", { class:"passage", style:"border-left-color:var(--inkblue)" }, [ multiP(stemParts[1]) ]));
 
   // choices
   const choicesWrap = el("div", { class:"choices", role:"group", "aria-label":"Answer choices" });
